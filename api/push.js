@@ -1,19 +1,18 @@
 // Notifications ANIMEDEX (Web Push sans contenu chiffré : le service worker vient chercher le texte dans sa « boîte »).
 //  GET  /api/push?a=key    -> clé publique VAPID
-//  POST /api/push?a=sub    -> enregistre / met à jour un abonnement {sub, u, f:[{al,i,t}], p:{d,e,g}}
+//  POST /api/push?a=sub    -> enregistre / met à jour un abonnement {sub, token, f:[{al,i,t}], p:{d,e,g}}
 //  POST /api/push?a=unsub  -> le supprime
 //  POST /api/push?a=inbox  -> (service worker) messages en attente pour cet abonnement {endpoint}
-//  POST /api/push?a=poke   -> invitation de jeu / demande d'ami / message d'un ami {to, k, n}
+//  POST /api/push?a=poke   -> invitation de jeu / demande d'ami / message d'un ami {token, to, k, n} (membre connecté)
 //  GET  /api/push?a=cron   -> défi du jour (Vercel Cron, une fois par jour maximum)
 //  GET  /api/push?a=tick   -> nouveaux épisodes sortis (appelé toutes les 15 min par GitHub Actions)
-// Abonnements stockés dans Firestore (chat_meta/ps_<id>) ; anciens abonnements encore lus dans Vercel Blob (push/).
+// Abonnements stockés dans Firestore (chat_meta/ps_<id>, lisibles uniquement par le compte serveur) ; anciens abonnements encore lus dans Vercel Blob (push/).
 // Les clés VAPID sont dérivées côté serveur du secret BLOB_READ_WRITE_TOKEN : aucune clé n'est stockée dans le code.
 const crypto = require('crypto');
 const { put, del, list } = require('@vercel/blob');
 const SUB = 'https://animedexfr.fr';
 const N = BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551');
-const FS_KEY = 'AIzaSyA3TQ1qM2DkJiYoLv7TbmhJl-By3QwDq1Y'; // clé publique Firebase (déjà présente dans le site)
-const FS = 'https://firestore.googleapis.com/v1/projects/lyrikanimemanga/databases/(default)/documents';
+const FB = require('./_fb');
 const COL = 'chat_meta';
 
 const b64u = (b) => Buffer.from(b).toString('base64url');
@@ -52,29 +51,10 @@ async function sendOne(endpoint, urgency) {
   return r.status;
 }
 
-// ---------- Firestore (REST) ----------
-function enc(v) {
-  if (v === null || v === undefined) return { nullValue: null };
-  if (typeof v === 'boolean') return { booleanValue: v };
-  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
-  if (typeof v === 'string') return { stringValue: v };
-  if (Array.isArray(v)) return { arrayValue: { values: v.map(enc) } };
-  const f = {}; for (const k of Object.keys(v)) f[k] = enc(v[k]); return { mapValue: { fields: f } };
-}
-function dec(v) {
-  if (!v) return null;
-  if ('stringValue' in v) return v.stringValue;
-  if ('integerValue' in v) return Number(v.integerValue);
-  if ('doubleValue' in v) return v.doubleValue;
-  if ('booleanValue' in v) return v.booleanValue;
-  if ('nullValue' in v) return null;
-  if ('arrayValue' in v) return (v.arrayValue.values || []).map(dec);
-  if ('mapValue' in v) return decF(v.mapValue.fields || {});
-  return null;
-}
-function decF(f) { const o = {}; for (const k of Object.keys(f || {})) o[k] = dec(f[k]); return o; }
+// ---------- Firestore (REST, compte serveur) ----------
+const { enc, decF } = FB;
 async function fsGet(id) {
-  const r = await fetch(`${FS}/${COL}/${id}?key=${FS_KEY}`, { signal: AbortSignal.timeout(8000) });
+  const r = await FB.fsFetch(`/${COL}/${id}`);
   if (r.status === 404) return null;
   if (!r.ok) throw new Error('fs get ' + r.status);
   return decF((await r.json()).fields);
@@ -82,13 +62,13 @@ async function fsGet(id) {
 async function fsPatch(id, data) {
   const ks = Object.keys(data); const f = {}; ks.forEach((k) => { f[k] = enc(data[k]); });
   const mask = ks.map((k) => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&');
-  const r = await fetch(`${FS}/${COL}/${id}?key=${FS_KEY}&${mask}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: f }), signal: AbortSignal.timeout(8000) });
+  const r = await FB.fsFetch(`/${COL}/${id}?${mask}`, { method: 'PATCH', body: JSON.stringify({ fields: f }) });
   if (!r.ok) throw new Error('fs patch ' + r.status);
 }
-async function fsDel(id) { await fetch(`${FS}/${COL}/${id}?key=${FS_KEY}`, { method: 'DELETE', signal: AbortSignal.timeout(8000) }); }
+async function fsDel(id) { await FB.fsFetch(`/${COL}/${id}`, { method: 'DELETE' }); }
 async function fsQuery(field, op, value, limit) {
-  const r = await fetch(`${FS}:runQuery?key=${FS_KEY}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
+  const r = await FB.fsFetch(`${FB.FS}:runQuery`, {
+    method: 'POST',
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId: COL }], where: { fieldFilter: { field: { fieldPath: field }, op, value: enc(value) } }, limit: limit || 500 } })
   });
   if (!r.ok) throw new Error('fs query ' + r.status);
@@ -139,7 +119,8 @@ module.exports = async (req, res) => {
         // nouveau format : préférences + séries suivies
         const p = b.p || {};
         data.pd = p.d !== false; data.pe = p.e !== false; data.pg = p.g !== false;
-        data.pu = typeof b.u === 'string' && /^[ug][a-z0-9]{1,40}$/i.test(b.u) ? b.u : '';
+        data.pu = '';
+        if (b.token) { try { const t = await FB.verifyIdToken(b.token); if (t.provider !== 'anonymous') data.pu = t.uid; } catch (_) {} }
         const f = Array.isArray(b.f) ? b.f.slice(0, 300) : [];
         data.pf = []; data.pn = {};
         f.forEach((x) => { const al = parseInt(x && x.al, 10); if (al > 0 && al < 1e7 && data.pf.indexOf(al) < 0) { data.pf.push(al); data.pn['a' + al] = { i: txt(x.i, 80), t: txt(x.t, 80) }; } });
@@ -171,7 +152,9 @@ module.exports = async (req, res) => {
     if (a === 'poke') {
       if (req.method !== 'POST') return res.status(405).json({ error: 'POST attendu' });
       const b = (await readBody(req)) || {};
-      const to = String(b.to || ''); if (!/^u[a-z0-9]{1,40}$/i.test(to)) return res.status(400).json({ error: 'destinataire invalide' });
+      let from; try { from = await FB.verifyIdToken(b.token); } catch (_) { return res.status(401).json({ error: 'connexion requise' }); }
+      if (from.provider === 'anonymous') return res.status(401).json({ error: 'connexion requise' });
+      const to = String(b.to || ''); if (!/^[A-Za-z0-9]{10,40}$/.test(to) || to === from.uid) return res.status(400).json({ error: 'destinataire invalide' });
       const who = txt(b.n, 30) || 'Un ami';
       const K = { game: ['🎮 Invitation à jouer', who + ' t\'invite à une partie' + (b.g ? ' de ' + txt(b.g, 30) : '') + ' sur ANIMEDEX', '/?amis=1', 30e3],
         friend: ['👋 Nouvelle demande d\'ami', who + ' veut t\'ajouter en ami sur ANIMEDEX', '/?amis=1', 60e3],
