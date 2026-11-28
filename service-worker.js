@@ -47,15 +47,28 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Notification quotidienne « Le défi du jour est dispo » (envoyée par /api/push?a=cron)
+// Notifications : le serveur envoie un « réveil » sans contenu, le service worker va chercher les messages en attente
+// (nouvel épisode d'une série suivie, invitation de jeu, défi du jour…) via /api/push?a=inbox.
+const ICON = '/icon-192-v2.png';
+const DAILY = { t: '🎯 Le défi du jour est dispo !', b: '5 nouvelles questions t\u2019attendent sur ANIMEDEX. Garde ta série 🔥', u: '/?daily=1', g: 'daily' };
+function show(it) {
+  return self.registration.showNotification(it.t, { body: it.b, icon: ICON, badge: ICON, tag: 'mx-' + (it.g || it.ts || 'n'), data: { url: it.u || '/' } });
+}
 self.addEventListener('push', (event) => {
-  event.waitUntil(self.registration.showNotification('🎯 Le défi du jour est dispo !', {
-    body: '5 nouvelles questions t\u2019attendent sur ANIMEDEX. Garde ta série 🔥',
-    icon: '/icon-192-v2.png',
-    badge: '/icon-192-v2.png',
-    tag: 'animedex-daily',
-    data: { url: '/?daily=1' }
-  }));
+  event.waitUntil((async () => {
+    let j = null;
+    try {
+      const sub = await self.registration.pushManager.getSubscription();
+      if (sub) {
+        const r = await fetch('/api/push?a=inbox', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) });
+        if (r.ok) j = await r.json();
+      }
+    } catch (_) {}
+    if (j && j.items && j.items.length) { for (const it of j.items.slice(-3)) await show(it); return; }
+    if (j && j.last) return show(j.last);
+    if (!j || j.legacy) return show(DAILY);
+    return show({ t: 'ANIMEDEX', b: 'Du nouveau t\u2019attend sur ANIMEDEX.', u: '/', g: 'misc' });
+  })());
 });
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
