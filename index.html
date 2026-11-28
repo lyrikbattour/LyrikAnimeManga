@@ -14,7 +14,7 @@
 <meta name="twitter:description" content="Catalogue complet d'animés et mangas : résumés, personnages, OST, quiz, jeu Imposter et Enchères entre amis.">
 <meta name="twitter:image" content="/og-image.jpg">
 <link rel="preload" href="/data/catalogue-a898b832dc.js" as="script">
-<link rel="manifest" href="/manifest.json?v=2">
+<link rel="manifest" href="/manifest.json?v=3">
 <link rel="icon" href="/icon-192-v2.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon-v2.png">
 <script>try{var t=localStorage.getItem('mx-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
@@ -677,6 +677,7 @@ a.mx-goto{text-decoration:none; color:inherit; cursor:pointer;}
 <meta name="google-adsense-account" content="ca-pub-4801221579985379">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ANIMEDEX","url":"https://animedexfr.fr/","inLanguage":"fr","description":"Encyclopédie anime & manga : fiches, personnages, OST, quiz et jeux entre amis."}</script>
 <style id="mx-about-css">.mx-about{margin:56px 0 8px;padding:28px 0 0;border-top:1px solid var(--line,rgba(0,0,0,.12));max-width:900px}.mx-about h2{font-size:clamp(20px,3vw,28px);margin:0 0 14px;text-wrap:balance}.mx-about h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em;margin:26px 0 10px}.mx-about p{line-height:1.65;margin:0 0 12px;max-width:70ch}.mx-about-list{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.mx-about-list a{display:inline-block;padding:6px 12px;border:1px solid var(--line,rgba(0,0,0,.15));border-radius:999px;text-decoration:none;color:inherit;font-size:14px}.mx-about-list a:hover{border-color:currentColor}.mx-about-more a{font-weight:600}html[lang=en] .mx-about{display:none}</style>
+<style id="mx20-hdr">@media (max-width:640px){#open-auth{display:none!important}}@media (max-width:430px){.user-chip .uname,.user-chip .btn-logout{display:none!important}}</style>
 </head>
 <body>
 <!-- ==== ANIMEDEX — intro rue néon (manga) ==== -->
@@ -9027,6 +9028,39 @@ window.addEventListener('load',function(){
   },900);
   setTimeout(function(){pushSync().catch(function(){})},4000);
 });
+/* ---------- suppression du compte (exigence Google Play) ---------- */
+function delBox(){
+  var v=document.getElementById('view-profile');if(!v||document.getElementById('mx-del'))return;
+  var d=document.createElement('div');d.className='detail-section';d.id='mx-del';
+  d.innerHTML='<div class="section-label">Supprimer mon compte</div><p style="font-size:14px;color:var(--ink-soft);max-width:60ch;margin:0 0 12px">Supprime définitivement ton compte, tes favoris, notes, Top 10, ta progression, ta liste et tes alertes. <a href="/suppression-compte.html" style="color:inherit">En savoir plus</a></p><div id="mx-del-z"><button type="button" class="back-btn" id="mx-del-go">Supprimer mon compte</button></div>';
+  v.appendChild(d);
+  var lo=document.createElement('div');lo.className='detail-section';lo.id='mx-logout';lo.innerHTML='<button type="button" class="back-btn" id="mx-logout-btn">Se déconnecter</button>';d.parentNode.insertBefore(lo,d);
+  lo.addEventListener('click',function(){var b=document.getElementById('logout-btn');if(b)b.click();if(typeof switchView==='function')switchView('anime')});
+  d.addEventListener('click',function(e){
+    var z=document.getElementById('mx-del-z');
+    if(e.target.id==='mx-del-go'){z.innerHTML='<p style="font-weight:700;margin:0 0 10px">Tu es sûr ? Cette action est définitive.</p><button type="button" class="back-btn" id="mx-del-ok" style="background:var(--accent);color:#fff;border-color:var(--accent)">Oui, supprimer définitivement</button> <button type="button" class="back-btn" id="mx-del-no">Annuler</button>'}
+    else if(e.target.id==='mx-del-no'){z.innerHTML='<button type="button" class="back-btn" id="mx-del-go">Supprimer mon compte</button>'}
+    else if(e.target.id==='mx-del-ok'){e.target.disabled=true;e.target.textContent='Suppression…';deleteAccount()}
+  });
+}
+async function deleteAccount(){
+  var u=user();if(!u)return;var email=u.email,name=u.name,uid=myUid();
+  try{
+    var sameName=Object.keys(accounts).filter(function(k){return accounts[k]&&accounts[k].name===name}).length;
+    delete accounts[email];delete userFavorites[email];
+    Object.keys(ratings).forEach(function(k){if(ratings[k]&&ratings[k][email]!==undefined)delete ratings[k][email]});
+    if(sameName<=1)Object.keys(comments).forEach(function(k){(comments[k]||[]).forEach(function(c){if(c&&c.author===name)c.author='Membre supprimé'})});
+    if(typeof savePersistentData==='function')await Promise.race([savePersistentData(),new Promise(function(r){setTimeout(r,6000)})]);
+  }catch(e){}
+  var K='AIzaSyA3TQ1qM2DkJiYoLv7TbmhJl-By3QwDq1Y',B='https://firestore.googleapis.com/v1/projects/lyrikanimemanga/databases/(default)/documents/chat_meta/';
+  if(uid)await Promise.all(['xp_','ml_'].map(function(p){return fetch(B+p+uid+'?key='+K,{method:'DELETE'}).catch(function(){})}));
+  try{if(enabled())await disable()}catch(e){}
+  try{Object.keys(localStorage).forEach(function(k){if(/^mx|^animedex/i.test(k))localStorage.removeItem(k)})}catch(e){}
+  try{currentUser=null;if(typeof forgetSession==='function')forgetSession();if(typeof renderAuthArea==='function')renderAuthArea();if(typeof switchView==='function')switchView('anime')}catch(e){}
+  toast('Compte supprimé','Ton compte et tes données ont été effacés.');
+  setTimeout(function(){location.reload()},1800);
+}
+try{var _opf=openProfile;openProfile=function(){var r=_opf.apply(this,arguments);setTimeout(delBox,0);return r}}catch(e){}
 })();
 </script>
 </body>

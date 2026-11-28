@@ -1,12 +1,12 @@
 {
   "name": "ANIMEDEX — Encyclopédie Anime & Manga",
   "short_name": "ANIMEDEX",
-  "description": "Catalogue anime & manga, quiz, et jeu Imposter",
+  "description": "Encyclopédie anime et manga en français : fiches, personnages, musiques, sorties de la saison, ma liste avec alertes d'épisodes, quiz, blind test et jeux entre amis.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0b0614",
+  "background_color": "#0a0a0a",
   "theme_color": "#0a0a0a",
   "icons": [
     {
@@ -34,5 +34,47 @@
       "purpose": "maskable"
     }
   ],
-  "id": "/"
+  "id": "/",
+  "lang": "fr",
+  "dir": "ltr",
+  "categories": [
+    "entertainment",
+    "books",
+    "games"
+  ],
+  "shortcuts": [
+    {
+      "name": "Ma liste",
+      "short_name": "Ma liste",
+      "url": "/#liste",
+      "icons": [
+        {
+          "src": "/icon-192-v2.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Défi du jour",
+      "short_name": "Défi",
+      "url": "/?daily=1",
+      "icons": [
+        {
+          "src": "/icon-192-v2.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Mes amis",
+      "short_name": "Amis",
+      "url": "/?amis=1",
+      "icons": [
+        {
+          "src": "/icon-192-v2.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
 }
