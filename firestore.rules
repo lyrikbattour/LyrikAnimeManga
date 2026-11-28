@@ -1,0 +1,108 @@
+rules_version = '2';
+// Règles de sécurité Firestore d'ANIMEDEX (copie de référence : à coller dans la console Firebase > Firestore > Règles).
+// Principe : chacun ne peut lire et modifier que ses propres données ; le reste est public en lecture seulement
+// quand c'est nécessaire (chat, notes, classements), et les écritures sont limitées en forme et en taille.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signed() { return request.auth != null; }
+    function member() { return signed() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function me() { return request.auth.uid; }
+    function admin() { return member() && request.auth.token.email == 'lyrikbattour@gmail.com' && request.auth.token.email_verified == true; }
+    function server() { return signed() && request.auth.uid == 'EtJztF1XqMT74yuxC3LHXalueF92'; }
+    function str(v, n) { return v is string && v.size() <= n; }
+    function onlyKeys(ks) { return request.resource.data.keys().hasOnly(ks); }
+    function changed() { return request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys(); }
+    // compteurs (vues, votes, réactions) : un seul compteur modifié à la fois
+    function oneStep() { return changed().size() == 1 && request.resource.data.size() <= 3000; }
+
+    // Ancien stockage (comptes non sécurisés) : fermé définitivement
+    match /animedex/{doc} { allow read, write: if false; }
+
+    // Profil privé d'un membre (favoris, Top 10, scores)
+    match /users/{uid} {
+      allow read, write: if member() && me() == uid;
+    }
+    // Top 10 publics (classements de la communauté)
+    match /tops/{uid} {
+      allow read: if true;
+      allow write: if member() && me() == uid && request.resource.data.size() <= 10 && str(request.resource.data.name, 30);
+      allow delete: if member() && me() == uid;
+    }
+    // Notes : chaque membre ne modifie que sa propre note (1 à 5)
+    match /ratings/{key} {
+      allow read: if true;
+      allow create, update: if member() && changed().hasOnly([me()])
+        && (!(me() in request.resource.data) || (request.resource.data[me()] is int && request.resource.data[me()] >= 1 && request.resource.data[me()] <= 5));
+    }
+    // Commentaires des fiches
+    match /comments/{id} {
+      allow read: if true;
+      allow create: if member() && onlyKeys(['k','uid','author','text','ts']) && request.resource.data.uid == me()
+        && str(request.resource.data.k, 200) && str(request.resource.data.author, 30) && str(request.resource.data.text, 500) && request.resource.data.ts is int;
+      allow delete: if member() && (resource.data.uid == me() || admin());
+    }
+
+    // Chat communauté (salons fixes)
+    match /{room}/{id} {
+      allow read: if room in ['chat_general','chat_anime','chat_manga','chat_music','chat_games'];
+      allow create: if room in ['chat_general','chat_anime','chat_manga','chat_music','chat_games'] && member()
+        && onlyKeys(['uid','name','text','ts','a']) && request.resource.data.uid == me()
+        && str(request.resource.data.name, 30) && str(request.resource.data.text, 500) && request.resource.data.ts is int
+        && (!('a' in request.resource.data) || admin());
+      allow delete: if room in ['chat_general','chat_anime','chat_manga','chat_music','chat_games'] && member() && (resource.data.uid == me() || admin());
+    }
+    match /chat_reports/{id} {
+      allow create: if member() && str(request.resource.data.text, 500) && request.resource.data.size() <= 10;
+      allow read, delete: if admin();
+    }
+
+    // Amis : demandes et invitations
+    match /social_inbox/{id} {
+      allow create: if member() && request.resource.data.from == me() && str(request.resource.data.to, 64) && str(request.resource.data.fromName, 30) && request.resource.data.size() <= 8;
+      allow read, delete: if member() && (resource.data.to == me() || resource.data.from == me());
+    }
+    match /social_friends/{uid} {
+      allow read, write: if member() && me() == uid;
+    }
+    // Messages privés entre amis
+    match /dm/{id} {
+      allow create: if member() && request.resource.data.from == me() && str(request.resource.data.to, 64)
+        && request.resource.data.pair == (me() < request.resource.data.to ? me() + '_' + request.resource.data.to : request.resource.data.to + '_' + me())
+        && str(request.resource.data.text, 500) && str(request.resource.data.fromName, 30) && request.resource.data.size() <= 8;
+      allow read: if member() && (resource.data.to == me() || resource.data.from == me() || me() in resource.data.pair.split('_'));
+      allow delete: if member() && (resource.data.to == me() || resource.data.from == me());
+    }
+
+    // Salons de jeux en ligne (Imposteur, Enchères) : visiteurs identifiés (même invités)
+    match /imposter_rooms/{code} {
+      allow read, create, update: if signed() && request.resource.data.size() <= 40;
+      allow read: if signed();
+      allow delete: if signed();
+    }
+    match /auction_rooms/{code} {
+      allow read, create, update: if signed() && request.resource.data.size() <= 40;
+      allow read: if signed();
+      allow delete: if signed();
+    }
+
+    // Données diverses du site
+    match /chat_meta/{id} {
+      // annonces et liste de blocage : lecture publique, écriture admin
+      allow read: if id in ['announce','blocked'];
+      allow write: if id in ['announce','blocked'] && admin();
+      // progression (XP) et « Ma liste » : uniquement le propriétaire
+      allow read, write: if signed() && (id == 'xp_' + me() || id == 'ml_' + me());
+      // classement du défi du jour : chacun écrit seulement sa ligne
+      allow read: if id.matches('lb_[0-9-]+');
+      allow create, update: if signed() && id.matches('lb_[0-9-]+') && request.resource.data.keys().hasOnly(['s'])
+        && request.resource.data.s.diff(resource == null ? {} : resource.data.s).affectedKeys().hasOnly([me()])
+        && request.resource.data.s[me()].keys().hasOnly(['n','s','t','st','ts']) && str(request.resource.data.s[me()].n, 20);
+      // compteurs publics : vues du jour, votes de la saison, réactions
+      allow read: if id.matches('(vw|vote|rx)_.+');
+      allow create, update: if signed() && id.matches('(vw|vote|rx)_.+') && oneStep();
+      // notifications (abonnements, boîte de messages) : serveur uniquement
+      allow read, write: if server() && (id.matches('ps_.+') || id == 'push_tick');
+    }
+  }
+}

@@ -2210,6 +2210,7 @@ function setRating(key, value){
   ratings[key][currentUser.uid] = value;
   window.fbRatingSet(key, currentUser.uid, value).catch(()=>{});
 }
+function showToast(a,b,c){ try{ if(window.mxCust && window.mxCust.showToast) window.mxCust.showToast(a,b||'',c); }catch(e){} }
 function isAdminUser(){ return !!(currentUser && currentUser.verified && String(currentUser.email).toLowerCase()==='lyrikbattour@gmail.com'); }
 document.addEventListener('click', (e)=>{
   const b = e.target.closest && e.target.closest('.comment-del'); if(!b) return;
