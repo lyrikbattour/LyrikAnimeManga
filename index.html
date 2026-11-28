@@ -746,7 +746,7 @@ html.dx-lock,html.dx-lock body{overflow:hidden!important}
 <script id="dx-intro-js">(function(){
 var root=document.getElementById('dx-intro');if(!root)return;
 var q=location.search||'';
-if(/[?&](defi|salle|add|daily)=/.test(q)||location.hash.length>1||/bot|crawl|spider|slurp|mediapartners|adsbot|google-|lighthouse|headless/i.test(navigator.userAgent)){root.remove();var c0=document.getElementById('dx-intro-css');if(c0)c0.remove();return}
+if(/[?&](defi|salle|add|daily)=/.test(q)||location.hash.length>1||/bot|crawl|spider|slurp|mediapartners|adsbot|google-|lighthouse|headless/i.test(navigator.userAgent)||(function(){try{return !!localStorage.getItem('animedex_session_email')}catch(e){return false}})()){root.remove();var c0=document.getElementById('dx-intro-css');if(c0)c0.remove();return}
 document.documentElement.classList.add('dx-lock');
 var A=window.DXA||{l:'/img/intro-rue-l.webp',p:'/img/intro-rue-p.webp',walk:'/img/dex-walk.webp?v=2',run:'/img/dex-run.webp?v=2'};
 var S8=[
