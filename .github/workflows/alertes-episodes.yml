@@ -1,0 +1,13 @@
+# Toutes les 15 minutes : demande au site d'envoyer les notifications des nouveaux épisodes sortis
+name: Alertes episodes
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Envoyer les alertes
+        run: curl -fsS --max-time 60 "https://animedexfr.fr/api/push?a=tick" || true
