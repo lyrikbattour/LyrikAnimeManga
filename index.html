@@ -28,8 +28,12 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
   import {
-    getFirestore, doc, getDoc, setDoc, onSnapshot, updateDoc, collection, addDoc, deleteDoc, query, orderBy, limit, where, increment
+    getFirestore, doc, getDoc, getDocs, setDoc, onSnapshot, updateDoc, collection, addDoc, deleteDoc, query, orderBy, limit, where, increment, deleteField
   } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+  import {
+    getAuth, onAuthStateChanged, signInAnonymously, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithCredential,
+    GoogleAuthProvider, EmailAuthProvider, linkWithCredential, updateProfile, sendPasswordResetEmail, sendEmailVerification, signOut, deleteUser
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
   import { getAnalytics, logEvent, isSupported } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-analytics.js";
 
   const firebaseConfig = {
@@ -58,19 +62,67 @@
     if(analyticsInstance) logEvent(analyticsInstance, name, params || {});
   };
 
-  // ---- App data (accounts / favorites / ratings / comments) ----
-  const appDataRef = doc(db, "animedex", "data");
+  // ---- Connexion (Firebase Authentication) ----
+  // Chaque visiteur a une identité Firebase : anonyme pour les invités, e-mail/Google pour les membres.
+  const auth = getAuth(app);
+  auth.languageCode = 'fr';
+  const isMember = (u) => !!u && !u.isAnonymous;
+  function setIdent(u){ window.fbUid = u ? u.uid : null; window.fbMember = isMember(u); window.fbEmail = u && u.email ? u.email.toLowerCase() : ''; }
+  function emitAuth(u){
+    setIdent(u);
+    window.dispatchEvent(new CustomEvent('fb-auth', { detail: { uid: u ? u.uid : null, member: isMember(u), email: window.fbEmail, name: u ? (u.displayName || '') : '', verified: !!(u && u.emailVerified) } }));
+  }
+  let authFirst = true;
+  onAuthStateChanged(auth, async (u) => {
+    if(!u){
+      setIdent(null);
+      try{ await signInAnonymously(auth); return; }catch(e){ /* hors-ligne : on continue sans identité */ }
+    }
+    emitAuth(u);
+    if(authFirst){ authFirst = false; window.fbReady = true; window.dispatchEvent(new Event('firebase-ready')); }
+  });
+  window.fbAuth = {
+    token: async () => auth.currentUser ? auth.currentUser.getIdToken() : null,
+    login: (email, pass) => signInWithEmailAndPassword(auth, email, pass),
+    signup: async (email, pass, name) => {
+      const cur = auth.currentUser; let cred;
+      if(cur && cur.isAnonymous){
+        try{ cred = await linkWithCredential(cur, EmailAuthProvider.credential(email, pass)); }
+        catch(e){ if(e && e.code === 'auth/email-already-in-use') throw e; cred = await createUserWithEmailAndPassword(auth, email, pass); }
+      } else cred = await createUserWithEmailAndPassword(auth, email, pass);
+      if(name) await updateProfile(cred.user, { displayName: name });
+      try{ await sendEmailVerification(cred.user); }catch(e){}
+      emitAuth(cred.user);
+      return cred.user;
+    },
+    google: async (idToken) => {
+      const c = GoogleAuthProvider.credential(idToken); const cur = auth.currentUser;
+      if(cur && cur.isAnonymous){
+        try{ const lu = (await linkWithCredential(cur, c)).user; emitAuth(lu); return lu; }catch(e){ /* compte Google déjà existant : connexion normale */ }
+      }
+      return (await signInWithCredential(auth, c)).user;
+    },
+    reset: (email) => sendPasswordResetEmail(auth, email),
+    logout: () => signOut(auth),
+    rename: (name) => auth.currentUser ? updateProfile(auth.currentUser, { displayName: name }) : null,
+    remove: () => deleteUser(auth.currentUser)
+  };
 
-  window.fbGetData = async () => {
-    const snap = await getDoc(appDataRef);
-    return snap.exists() ? snap.data() : null;
-  };
-  window.fbSetData = async (data) => {
-    await setDoc(appDataRef, data);
-  };
-  window.fbListenData = (callback) => {
-    return onSnapshot(appDataRef, (snap) => { if(snap.exists()) callback(snap.data()); });
-  };
+  // ---- Données des membres : profil privé, Top 10 publics, notes, commentaires ----
+  window.fbUserGet = async (uid) => { const s = await getDoc(doc(db, 'users', uid)); return s.exists() ? s.data() : null; };
+  window.fbUserSet = (uid, data) => setDoc(doc(db, 'users', uid), data, { merge: true });
+  window.fbUserDel = (uid) => deleteDoc(doc(db, 'users', uid));
+  window.fbTopsSet = (uid, data) => setDoc(doc(db, 'tops', uid), data);
+  window.fbTopsDel = (uid) => deleteDoc(doc(db, 'tops', uid));
+  window.fbTopsAll = async () => { const out = {}; (await getDocs(collection(db, 'tops'))).forEach(d => { out[d.id] = d.data(); }); return out; };
+  window.fbRatingsAll = async () => { const out = {}; (await getDocs(collection(db, 'ratings'))).forEach(d => { out[d.id] = d.data(); }); return out; };
+  window.fbRatingSet = (key, uid, value) => setDoc(doc(db, 'ratings', key), { [uid]: value == null ? deleteField() : value }, { merge: true });
+  window.fbCommentsListen = (cb) => onSnapshot(query(collection(db, 'comments'), orderBy('ts', 'desc'), limit(500)), (snap) => {
+    const list = []; snap.forEach(d => list.push(Object.assign({ id: d.id }, d.data()))); cb(list.reverse());
+  }, () => cb([]));
+  window.fbCommentAdd = (data) => addDoc(collection(db, 'comments'), data);
+  window.fbCommentDel = (id) => deleteDoc(doc(db, 'comments', id));
+  window.fbDocDel = (c, id) => deleteDoc(doc(db, c, id));
 
   // ---- Salons de jeu en ligne (Imposter, Enchères) ----
   window.fbCreateRoom = async (code, roomData, collectionName) => {
@@ -126,8 +178,7 @@
   window.fbIncr = (c, id, f, n) => setDoc(doc(db, c, id), { [f]: increment(n || 1) }, { merge: true });
   window.fbGetDoc = async (c, id) => { const snap = await getDoc(doc(db, c, id)); return snap.exists() ? snap.data() : null; };
 
-  window.fbReady = true;
-  window.dispatchEvent(new Event('firebase-ready'));
+  // « firebase-ready » est envoyé une fois l'identité connue (voir onAuthStateChanged)
 </script>
 <style>
   :root{
@@ -255,6 +306,9 @@
   .comment-avatar{width:26px; height:26px; border-radius:50%; background:var(--ink); color:var(--bg); display:flex; align-items:center; justify-content:center; font-family:var(--display); font-size:10px;}
   .comment-author{font-family:var(--mono); font-size:12px; font-weight:600;}
   .comment-time{font-family:var(--mono); font-size:9.5px; color:var(--ink-faint); text-transform:uppercase;}
+  .comment-del{margin-left:auto; border:0; background:none; color:var(--ink-faint); cursor:pointer; font-size:12px; padding:2px 6px;}
+  .comment-del:hover{color:var(--ink);}
+  .form-link{display:block; margin:10px auto 0; border:0; background:none; color:var(--ink-soft); font-family:var(--mono); font-size:11px; text-decoration:underline; cursor:pointer;}
   .comment-text{font-size:13.5px; color:var(--ink); line-height:1.55; padding-left:36px;}
   .comment-empty{font-size:12.5px; color:var(--ink-faint); font-style:italic;}
 
@@ -1757,18 +1811,20 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!done)close
     </div>
     <div class="or-divider"><span>ou</span></div>
     <form id="login-form" class="auth-form">
-      <div class="form-field"><label>Pseudo ou email</label><input type="text" id="login-id" required></div>
-      <div class="form-field"><label>Mot de passe</label><input type="password" id="login-pass" required></div>
-      <button type="submit" class="form-submit">Se connecter</button>
+      <div class="form-field"><label for="login-id">E-mail</label><input type="text" id="login-id" autocomplete="username" required></div>
+      <div class="form-field"><label for="login-pass">Mot de passe</label><input type="password" id="login-pass" autocomplete="current-password" required></div>
+      <div class="form-field" id="login-newpass-row" style="display:none"><label for="login-newpass">Nouveau mot de passe (6 caractères minimum)</label><input type="password" id="login-newpass" autocomplete="new-password" minlength="6"></div>
+      <button type="submit" class="form-submit" id="login-submit">Se connecter</button>
+      <button type="button" class="form-link" id="login-forgot">Mot de passe oublié ?</button>
     </form>
     <form id="signup-form" class="auth-form" style="display:none;">
       <div class="form-field"><label>Pseudo</label><input type="text" id="signup-name" required></div>
       <div class="form-field"><label>Email</label><input type="email" id="signup-email" required></div>
-      <div class="form-field"><label>Mot de passe</label><input type="password" id="signup-pass" required minlength="4"></div>
+      <div class="form-field"><label>Mot de passe</label><input type="password" id="signup-pass" autocomplete="new-password" required minlength="6"></div>
       <input type="text" id="signup-hp" name="website" autocomplete="off" tabindex="-1" style="position:absolute; left:-9999px; opacity:0;" aria-hidden="true">
       <button type="submit" class="form-submit">Créer mon compte</button>
     </form>
-    <p class="form-note" id="form-note">La connexion Google est réelle et vérifiée. Le compte email/mot de passe classique reste une démo (pas de vrai chiffrement) — n'utilise pas un mot de passe que tu utilises ailleurs.</p>
+    <p class="form-note" id="form-note">Connexion sécurisée par Google Firebase : ton mot de passe est chiffré et n'est jamais visible, même par ANIMEDEX.</p>
   </div>
 </div>
 
@@ -1991,76 +2047,136 @@ function initials(title){
 let quizScore = 0, quizRound = 1, quizMode = 'mix', currentQuiz = null, quizBlurLevel = 0;
 let accounts = {};
 let currentUser = null;
-const SESSION_KEY = 'animedex_session_email';
-function rememberSession(email){
-  try{ localStorage.setItem(SESSION_KEY, email); } catch(e){ /* stockage indisponible, tant pis */ }
-}
-function forgetSession(){
-  try{ localStorage.removeItem(SESSION_KEY); } catch(e){}
-}
-function restoreSession(){
-  try{
-    const email = localStorage.getItem(SESSION_KEY);
-    if(email && accounts[email]) currentUser = accounts[email];
-  } catch(e){}
-}
+const SESSION_KEY = 'animedex_session_email'; // ancien système (plus utilisé, nettoyé au chargement)
+try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+function rememberSession(){ /* la session est gérée par Firebase Authentication */ }
+function forgetSession(){ try{ if(window.fbAuth) window.fbAuth.logout(); }catch(e){} }
+function restoreSession(){ /* voir applyAuth() */ }
 let activeGenreAnime = 'Tous', activeGenreManga = 'Tous';
 let sortAnime = 'title', sortManga = 'title';
 let favOnlyAnime = false, favOnlyManga = false;
 let currentDetailKey = null; // `${type}:${id}`
-let comments = {}; // key -> [{author, text, ts}]
-let userFavorites = {}; // email -> array of `${type}:${id}`
-let ratings = {}; // `${type}:${id}` -> { email: value }
+let comments = {}; // key -> [{id, uid, author, text, ts}]
+let userFavorites = {}; // email -> array of `${type}:${id}` (seulement le membre connecté)
+let ratings = {}; // `${type}:${id}` -> { uid: value } (+ ratingsLegacy : total anonyme des anciennes notes)
+let ratingsLegacy = {};
 let cameFrom = 'anime';
 let lastMainView = 'anime';
 let currentCharKey = null;
 let currentCharBack = null;
 
-// ============== PERSISTENCE (Firebase Firestore — comptes/favoris/notes/commentaires partagés, vrai cross-device) ==============
+// ============== PERSISTENCE (Firebase : comptes sécurisés, données privées par membre) ==============
 function waitForFirebase(){
   return new Promise((resolve)=>{
     if(window.fbReady){ resolve(); return; }
     window.addEventListener('firebase-ready', ()=> resolve(), { once:true });
-    setTimeout(resolve, 4000); // filet de sécurité si l'event n'arrive jamais
+    setTimeout(resolve, 6000); // filet de sécurité si l'event n'arrive jamais
   });
 }
-const HAS_STORAGE = true; // Firebase gère la persistance ; le fallback session reste actif si la connexion échoue
+const HAS_STORAGE = true;
 
 function simpleHash(str){
   let h = 5381;
   for(let i=0;i<str.length;i++){ h = ((h<<5)+h) + str.charCodeAt(i); h = h & h; }
   return 'h' + Math.abs(h).toString(16);
 }
+function escHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtWhen(ts){
+  if(typeof ts !== 'number') return escHtml(ts||'');
+  const d = new Date(ts), n = Date.now(), m = Math.round((n-ts)/60000);
+  if(m < 1) return 'à l\'instant'; if(m < 60) return 'il y a '+m+' min';
+  if(m < 1440) return 'il y a '+Math.round(m/60)+' h';
+  return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year: d.getFullYear()===new Date().getFullYear()?undefined:'numeric'});
+}
+const TOP_FIELDS = ['topAnime','topManga','topCharacters','topOp','topEd','topOst'];
+const PROFILE_FIELDS = ['name','bestScore','bestBlind','avatar','watch'].concat(TOP_FIELDS);
+window.mxPublicTops = {};
 
-let unsubscribeDataListener = null;
-function applyRemoteData(data){
-  accounts = data.accounts || {};
-  userFavorites = data.favorites || {};
-  ratings = data.ratings || {};
-  comments = data.comments || {};
-  if(currentUser && accounts[currentUser.email]) currentUser = accounts[currentUser.email];
+// identité Firebase -> currentUser (profil privé stocké dans users/{uid})
+let authSeq = 0;
+async function applyAuth(d){
+  const seq = ++authSeq;
+  if(!d || !d.member){
+    if(currentUser){ currentUser = null; accounts = {}; userFavorites = {}; afterAuthChange(); }
+    return;
+  }
+  let prof = null;
+  try{ prof = await window.fbUserGet(d.uid); }catch(e){}
+  if(seq !== authSeq) return;
+  const email = d.email || ('membre-' + d.uid.slice(0,6) + '@animedex.local');
+  if(!prof){
+    prof = { name: (d.name || email.split('@')[0]).slice(0,30), favorites: [] };
+    try{ await window.fbUserSet(d.uid, { name: prof.name, favorites: [], created: Date.now() }); }catch(e){}
+  }
+  currentUser = { email, uid: d.uid, verified: d.verified };
+  PROFILE_FIELDS.forEach(k=>{ if(prof[k] !== undefined) currentUser[k] = prof[k]; });
+  if(!currentUser.name) currentUser.name = (d.name || email.split('@')[0]).slice(0,30);
+  accounts = { [email]: currentUser };
+  userFavorites = { [email]: Array.isArray(prof.favorites) ? prof.favorites : [] };
+  afterAuthChange();
+  if(!prof.legacyChecked) claimLegacy(null);
+}
+function afterAuthChange(){
+  try{ renderAuthArea(); refreshAnime(); refreshManga(); }catch(e){}
+  try{ if(currentDetailKey){ renderComments(); renderFavButton(); renderRating(); } }catch(e){}
+  try{ if(document.getElementById('view-profile').classList.contains('active')){ if(currentUser) openProfile(); else switchView('anime'); } }catch(e){}
+}
+window.addEventListener('fb-auth', (e)=>{ applyAuth(e.detail); });
+
+// récupération des données d'un ancien compte (favoris, Top 10, progression)
+async function claimLegacy(proof){
+  if(!currentUser || !window.fbAuth) return false;
+  try{
+    const token = await window.fbAuth.token();
+    const r = await fetch('/api/account?a=claim', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token, proof: proof||undefined }) });
+    const j = await r.json();
+    if(j.needProof && !proof) return false;
+    const upd = { legacyChecked: true };
+    if(j.profile){
+      PROFILE_FIELDS.forEach(k=>{ if(j.profile[k] !== undefined && (currentUser[k] === undefined || (Array.isArray(currentUser[k]) && !currentUser[k].length) || (typeof j.profile[k]==='number' && j.profile[k] > (currentUser[k]||0)))){ currentUser[k] = j.profile[k]; upd[k] = j.profile[k]; } });
+      const fav = new Set((userFavorites[currentUser.email]||[]).concat(j.favorites||[]));
+      userFavorites[currentUser.email] = [...fav]; upd.favorites = [...fav];
+      try{ if(j.xp) await window.fbMergeDoc('chat_meta','xp_'+currentUser.uid, Object.assign({}, j.xp, { ts: Date.now() })); }catch(e){}
+      try{ if(j.ml) await window.fbMergeDoc('chat_meta','ml_'+currentUser.uid, j.ml); }catch(e){}
+    }
+    if(j.found !== undefined) { await window.fbUserSet(currentUser.uid, upd); saveTops(); }
+    if(j.profile){ afterAuthChange(); try{ showToast('Compte récupéré','Tes favoris, Top 10 et ta progression ont été transférés.'); }catch(e){} }
+    return !!j.profile;
+  }catch(e){ return false; }
 }
 
 async function loadPersistentData(){
   await waitForFirebase();
   try{
-    const data = await window.fbGetData();
-    if(data) applyRemoteData(data);
-    // écoute en temps réel : si un autre appareil modifie les données, on se met à jour automatiquement
-    unsubscribeDataListener = window.fbListenData((data)=>{
-      applyRemoteData(data);
-      refreshAnime(); refreshManga();
-      if(currentDetailKey){ renderComments(); renderFavButton(); renderRating(); }
-      if(document.getElementById('view-profile').classList.contains('active')) openProfile();
+    const all = await window.fbRatingsAll();
+    ratings = {}; ratingsLegacy = {};
+    Object.keys(all).forEach(k=>{ const d = all[k] || {}; if(d.legacy) ratingsLegacy[k] = d.legacy; const o = {}; Object.keys(d).forEach(u=>{ if(u !== 'legacy' && typeof d[u] === 'number') o[u] = d[u]; }); ratings[k] = o; });
+  }catch(e){ console.warn('Notes indisponibles', e); }
+  try{
+    window.fbCommentsListen((list)=>{
+      comments = {};
+      list.forEach(c=>{ if(!c.k) return; (comments[c.k] = comments[c.k] || []).push(c); });
+      try{ if(currentDetailKey) renderComments(); if(currentCharKey && document.getElementById('view-character') && document.getElementById('view-character').classList.contains('active')) renderCharComments(); }catch(e){}
     });
-  } catch(e){
-    console.error('Chargement Firebase impossible, mode session uniquement', e);
-  }
+  }catch(e){}
+  try{ window.mxPublicTops = await window.fbTopsAll(); }catch(e){}
+}
+function saveTops(){
+  if(!currentUser || !window.fbMember) return Promise.resolve();
+  const t = { name: String(currentUser.name||'').slice(0,30), ts: Date.now() };
+  TOP_FIELDS.forEach(k=>{ t[k] = Array.isArray(currentUser[k]) ? currentUser[k].slice(0,10) : []; });
+  window.mxPublicTops[currentUser.uid] = t;
+  return window.fbTopsSet(currentUser.uid, t).catch(()=>{});
 }
 async function savePersistentData(){
+  if(!currentUser || !window.fbMember) return;
   try{
     await waitForFirebase();
-    await window.fbSetData({ accounts, favorites: userFavorites, ratings, comments });
+    const data = { favorites: (userFavorites[currentUser.email] || []).slice(0, 2000) };
+    PROFILE_FIELDS.forEach(k=>{ if(currentUser[k] !== undefined) data[k] = currentUser[k]; });
+    data.name = String(data.name||'').slice(0,30);
+    await window.fbUserSet(currentUser.uid, data);
+    await saveTops();
   } catch(e){
     console.error('Sauvegarde Firebase impossible', e);
   }
@@ -2081,18 +2197,30 @@ function toggleFavorite(key){
   savePersistentData();
 }
 function avgRating(key){
-  const r = ratings[key];
-  if(!r) return {avg:0, count:0};
+  const r = ratings[key] || {}, lg = ratingsLegacy[key] || {s:0,n:0};
   const values = Object.values(r);
-  if(!values.length) return {avg:0, count:0};
-  const sum = values.reduce((a,b)=>a+b,0);
-  return {avg: sum/values.length, count: values.length};
+  const n = values.length + (lg.n||0);
+  if(!n) return {avg:0, count:0};
+  const sum = values.reduce((a,b)=>a+b,0) + (lg.s||0);
+  return {avg: sum/n, count: n};
 }
 function setRating(key, value){
   if(!currentUser){ openAuthModal(); return; }
   if(!ratings[key]) ratings[key] = {};
-  ratings[key][currentUser.email] = value;
-  savePersistentData();
+  ratings[key][currentUser.uid] = value;
+  window.fbRatingSet(key, currentUser.uid, value).catch(()=>{});
+}
+function isAdminUser(){ return !!(currentUser && currentUser.verified && String(currentUser.email).toLowerCase()==='lyrikbattour@gmail.com'); }
+document.addEventListener('click', (e)=>{
+  const b = e.target.closest && e.target.closest('.comment-del'); if(!b) return;
+  b.disabled = true; window.fbCommentDel(b.dataset.cid).catch(()=>{ b.disabled = false; });
+});
+function myRating(key){ return currentUser ? (ratings[key] || {})[currentUser.uid] || 0 : 0; }
+function addComment(key, text){
+  if(!currentUser) return;
+  const c = { k: key, uid: currentUser.uid, author: String(currentUser.name||'Membre').slice(0,30), text: String(text).slice(0,500), ts: Date.now() };
+  (comments[key] = comments[key] || []).push(Object.assign({ id: 'tmp' }, c));
+  window.fbCommentAdd(c).catch(()=>{ try{ showToast('Commentaire non envoyé','Réessaie dans un moment.'); }catch(e){} });
 }
 
 // ============== LOADING BAR ==============
@@ -2419,7 +2547,7 @@ document.getElementById('detail-fav-btn').addEventListener('click', ()=>{
 
 function renderRating(){
   const { avg, count } = avgRating(currentDetailKey);
-  const userValue = currentUser ? (ratings[currentDetailKey] || {})[currentUser.email] || 0 : 0;
+  const userValue = myRating(currentDetailKey);
   const stars = [1,2,3,4,5].map(n=>
     `<button data-n="${n}" class="${n <= Math.round(avg) ? 'filled' : ''}">${n <= userValue ? '★' : (n <= Math.round(avg) ? '★' : '☆')}</button>`
   ).join('');
@@ -2454,11 +2582,11 @@ function renderComments(){
     ? list.map(c=>`
       <div class="comment-item">
         <div class="comment-head">
-          <div class="comment-avatar">${c.author[0].toUpperCase()}</div>
-          <span class="comment-author">${c.author}</span>
-          <span class="comment-time">${c.ts}</span>
+          <div class="comment-avatar">${escHtml(String(c.author||'?')[0].toUpperCase())}</div>
+          <span class="comment-author">${escHtml(c.author)}</span>
+          <span class="comment-time">${fmtWhen(c.ts)}</span>${(currentUser && (c.uid===currentUser.uid || (typeof isAdminUser==='function'&&isAdminUser()))) && c.id && c.id!=='tmp' ? `<button type="button" class="comment-del" data-cid="${escHtml(c.id)}" title="Supprimer" aria-label="Supprimer le commentaire">✕</button>` : ''}
         </div>
-        <div class="comment-text">${c.text}</div>
+        <div class="comment-text">${escHtml(c.text)}</div>
       </div>`).join('')
     : '<p class="comment-empty">Aucun commentaire pour l\'instant — sois le premier à en écrire un.</p>';
 
@@ -2471,9 +2599,7 @@ function renderComments(){
       if(isHoneypotFilled('comment-hp')) return;
       const text = document.getElementById('comment-text').value.trim();
       if(!text) return;
-      if(!comments[currentDetailKey]) comments[currentDetailKey] = [];
-      comments[currentDetailKey].push({author: currentUser.name, text, ts: 'à l\'instant'});
-      savePersistentData();
+      addComment(currentDetailKey, text);
       renderComments();
     });
   }
@@ -2635,16 +2761,13 @@ function decodeJwt(token){
   );
   return JSON.parse(json);
 }
-function handleGoogleCredential(response){
-  const data = decodeJwt(response.credential);
-  const email = data.email;
-  const name = data.name || (data.given_name || email.split('@')[0]);
-  if(!accounts[email]){ accounts[email] = {name, email, pass:null, provider:'google'}; }
-  else { accounts[email].name = name; }
-  currentUser = accounts[email];
-  rememberSession(email);
-  savePersistentData();
-  closeAndRefreshAuth();
+async function handleGoogleCredential(response){
+  formError.classList.remove('show');
+  try{
+    await waitForFirebase();
+    await window.fbAuth.google(response.credential);
+    closeAndRefreshAuth();
+  }catch(e){ showError('Connexion Google impossible pour le moment. Réessaie.'); }
 }
 function initGoogleSignIn(attempt){
   attempt = attempt || 0;
@@ -2666,29 +2789,100 @@ function openAuthModal(){
   if(!googleButtonRendered) initGoogleSignIn();
 }
 
-document.getElementById('signup-form').addEventListener('submit', (e)=>{
+function authErr(e){
+  const c = (e && e.code) || '';
+  if(c==='auth/email-already-in-use') return 'Un compte existe déjà avec cet e-mail. Utilise l\'onglet Connexion.';
+  if(c==='auth/invalid-email') return 'Adresse e-mail invalide.';
+  if(c==='auth/weak-password') return 'Mot de passe trop court (6 caractères minimum).';
+  if(c==='auth/too-many-requests') return 'Trop d\'essais. Réessaie dans quelques minutes.';
+  if(c==='auth/network-request-failed') return 'Pas de connexion internet.';
+  return 'Identifiants incorrects, ou compte inexistant.';
+}
+function setBusy(form, on){ const b = form.querySelector('.form-submit'); if(b){ b.disabled = on; b.style.opacity = on ? .6 : 1; } }
+document.getElementById('signup-form').addEventListener('submit', async (e)=>{
   e.preventDefault();
   if(isHoneypotFilled('signup-hp')) return;
-  const name = document.getElementById('signup-name').value.trim();
+  const form = e.target;
+  const name = document.getElementById('signup-name').value.trim().replace(/\s+/g,' ').slice(0,30);
   const email = document.getElementById('signup-email').value.trim().toLowerCase();
   const pass = document.getElementById('signup-pass').value;
-  if(!name || !email || pass.length < 4){ showError('Merci de remplir tous les champs (mot de passe : 4 caractères min).'); return; }
-  if(accounts[email]){ showError('Un compte existe déjà avec cet email.'); return; }
-  accounts[email] = {name, email, pass: simpleHash(pass)};
-  currentUser = accounts[email];
-  rememberSession(email);
-  savePersistentData();
-  closeAndRefreshAuth();
+  if(!name || !email || pass.length < 6){ showError('Merci de remplir tous les champs (mot de passe : 6 caractères min).'); return; }
+  setBusy(form, true);
+  try{
+    await waitForFirebase();
+    const user = await window.fbAuth.signup(email, pass, name);
+    try{ await window.fbUserSet(user.uid, { name, favorites: [], created: Date.now() }); }catch(err){}
+    // ancien compte avec le même e-mail et le même mot de passe ? on récupère ses données
+    try{ const r = await (await fetch('/api/account?a=legacy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:email,pass})})).json(); if(r.ok&&r.proof){ await applyAuthNow(); await claimLegacy(r.proof); } }catch(err){}
+    closeAndRefreshAuth();
+    try{ showToast('Bienvenue '+name+' !','Un e-mail de confirmation t\'a été envoyé.'); }catch(err){}
+  }catch(err){ showError(authErr(err)); }
+  setBusy(form, false);
 });
-document.getElementById('login-form').addEventListener('submit', (e)=>{
+async function applyAuthNow(){ for(let i=0;i<30 && !(currentUser && currentUser.uid===window.fbUid);i++) await new Promise(r=>setTimeout(r,100)); }
+let legacyPending = null;
+document.getElementById('login-form').addEventListener('submit', async (e)=>{
   e.preventDefault();
+  const form = e.target;
   const idVal = document.getElementById('login-id').value.trim().toLowerCase();
   const pass = document.getElementById('login-pass').value;
-  const acc = accounts[idVal] || Object.values(accounts).find(a=>a.name.toLowerCase()===idVal);
-  if(!acc || acc.pass !== simpleHash(pass)){ showError('Identifiants incorrects, ou compte inexistant.'); return; }
-  currentUser = acc;
-  rememberSession(acc.email);
-  closeAndRefreshAuth();
+  const npRow = document.getElementById('login-newpass-row');
+  setBusy(form, true);
+  try{
+    await waitForFirebase();
+    // 2e étape : ancien compte avec mot de passe trop court -> nouveau mot de passe
+    if(legacyPending && npRow.style.display !== 'none'){
+      const np = document.getElementById('login-newpass').value;
+      if(np.length < 6){ showError('Choisis un nouveau mot de passe d\'au moins 6 caractères.'); setBusy(form,false); return; }
+      await migrateLegacy(legacyPending, np);
+      return;
+    }
+    if(idVal.includes('@')){
+      try{ await window.fbAuth.login(idVal, pass); closeAndRefreshAuth(); setBusy(form,false); return; }
+      catch(err){ if(err && err.code==='auth/too-many-requests'){ showError(authErr(err)); setBusy(form,false); return; } }
+    }
+    // ancien compte (avant la mise à jour de sécurité) ?
+    const r = await (await fetch('/api/account?a=legacy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:idVal,pass})})).json();
+    if(!r.ok){ showError(r.error || 'Identifiants incorrects, ou compte inexistant.'); setBusy(form,false); return; }
+    if(r.claimed){
+      try{ await window.fbAuth.login(r.email, pass); closeAndRefreshAuth(); }
+      catch(err){ showError('Ton compte a été modernisé : connecte-toi avec ton e-mail ('+r.email.replace(/^(.).*(@.*)$/,'$1…$2')+'). Mot de passe oublié ? Utilise le lien ci-dessous.'); }
+      setBusy(form,false); return;
+    }
+    legacyPending = { email: r.email, name: r.name, proof: r.proof, pass };
+    if(r.short){
+      npRow.style.display = '';
+      showError('Sécurité renforcée : choisis un nouveau mot de passe (6 caractères minimum) pour finaliser ton compte.');
+      document.getElementById('login-submit').textContent = 'Valider mon nouveau mot de passe';
+      document.getElementById('login-newpass').focus();
+      setBusy(form,false); return;
+    }
+    await migrateLegacy(legacyPending, pass);
+  }catch(err){ showError(authErr(err)); }
+  setBusy(form,false);
+});
+async function migrateLegacy(lp, newPass){
+  const form = document.getElementById('login-form');
+  try{
+    let u;
+    try{ u = await window.fbAuth.signup(lp.email, newPass, lp.name); }
+    catch(err){ if(err && err.code==='auth/email-already-in-use'){ u = (await window.fbAuth.login(lp.email, newPass)).user; } else throw err; }
+    try{ await window.fbUserSet(u.uid, { name: lp.name, favorites: [] }); }catch(err){}
+    await applyAuthNow();
+    await claimLegacy(lp.proof);
+    legacyPending = null;
+    document.getElementById('login-newpass-row').style.display = 'none';
+    document.getElementById('login-submit').textContent = 'Se connecter';
+    closeAndRefreshAuth();
+    try{ showToast('Compte sécurisé ✅','Ton compte est passé sur le nouveau système de connexion. Connecte-toi désormais avec ton e-mail.'); }catch(e){}
+  }catch(err){ showError(authErr(err)); }
+  setBusy(form,false);
+}
+document.getElementById('login-forgot').addEventListener('click', async ()=>{
+  const email = document.getElementById('login-id').value.trim().toLowerCase();
+  if(!email.includes('@')){ showError('Écris ton adresse e-mail dans le champ « E-mail », puis clique à nouveau sur « Mot de passe oublié ? ».'); return; }
+  try{ await waitForFirebase(); await window.fbAuth.reset(email); }catch(e){}
+  showError('Si un compte existe avec cette adresse, un e-mail pour choisir un nouveau mot de passe vient d\'être envoyé.');
 });
 function closeAndRefreshAuth(){
   modalOverlay.classList.remove('show');
@@ -2714,7 +2908,7 @@ function renderAuthArea(){
     document.getElementById('profile-avatar-btn').addEventListener('click', openProfile);
     document.getElementById('profile-name-btn').addEventListener('click', openProfile);
     document.getElementById('logout-btn').addEventListener('click', ()=>{
-      currentUser = null;
+      currentUser = null; accounts = {}; userFavorites = {};
       forgetSession();
       favOnlyAnime = false; favOnlyManga = false;
       renderAuthArea();
@@ -4662,7 +4856,7 @@ document.getElementById('back-to-anime-from-char').addEventListener('click', ()=
 
 function renderCharRating(){
   const { avg, count } = avgRating(currentCharKey);
-  const userValue = currentUser ? (ratings[currentCharKey] || {})[currentUser.email] || 0 : 0;
+  const userValue = myRating(currentCharKey);
   const stars = [1,2,3,4,5].map(n=>
     `<button data-n="${n}" class="${n <= Math.round(avg) ? 'filled' : ''}">${n <= userValue ? '★' : (n <= Math.round(avg) ? '★' : '☆')}</button>`
   ).join('');
@@ -4691,11 +4885,11 @@ function renderCharComments(){
     ? list.map(c=>`
       <div class="comment-item">
         <div class="comment-head">
-          <div class="comment-avatar">${c.author[0].toUpperCase()}</div>
-          <span class="comment-author">${c.author}</span>
-          <span class="comment-time">${c.ts}</span>
+          <div class="comment-avatar">${escHtml(String(c.author||'?')[0].toUpperCase())}</div>
+          <span class="comment-author">${escHtml(c.author)}</span>
+          <span class="comment-time">${fmtWhen(c.ts)}</span>${(currentUser && (c.uid===currentUser.uid || (typeof isAdminUser==='function'&&isAdminUser()))) && c.id && c.id!=='tmp' ? `<button type="button" class="comment-del" data-cid="${escHtml(c.id)}" title="Supprimer" aria-label="Supprimer le commentaire">✕</button>` : ''}
         </div>
-        <div class="comment-text">${c.text}</div>
+        <div class="comment-text">${escHtml(c.text)}</div>
       </div>`).join('')
     : '<p class="comment-empty">Aucun commentaire pour l\'instant.</p>';
   box.innerHTML = formHtml + '<div>' + listHtml + '</div>';
@@ -4707,9 +4901,7 @@ function renderCharComments(){
       if(isHoneypotFilled('char-comment-hp')) return;
       const text = document.getElementById('char-comment-text').value.trim();
       if(!text) return;
-      if(!comments[currentCharKey]) comments[currentCharKey] = [];
-      comments[currentCharKey].push({author: currentUser.name, text, ts: 'à l\'instant'});
-      savePersistentData();
+      addComment(currentCharKey, text);
       renderCharComments();
     });
   }
@@ -4772,7 +4964,7 @@ function openProfile(){
   if(window.mxRenderFavTracks) window.mxRenderFavTracks();
   const ratingRows = [];
   Object.keys(ratings).forEach(key=>{
-    const val = ratings[key][currentUser.email];
+    const val = (ratings[key]||{})[currentUser.uid];
     if(!val) return;
     if(key.startsWith('char:')){
       const r = resolveCharByKey(key);
@@ -5006,7 +5198,7 @@ function renderTeQuick(){
     else {
       let keys;
       if(a==='fav') keys=(userFavorites[email]||[]).filter(x=>x.startsWith(k+':'));
-      else keys=Object.keys(ratings).filter(x=>x.startsWith(k+':')&&(ratings[x][email]||0)>=4).sort((x,y)=>ratings[y][email]-ratings[x][email]);
+      else { const me=currentUser.uid; keys=Object.keys(ratings).filter(x=>x.startsWith(k+':')&&((ratings[x]||{})[me]||0)>=4).sort((x,y)=>ratings[y][me]-ratings[x][me]); }
       keys=keys.filter(x=>!sel.includes(x));
       if(!keys.length){ teToast('Rien à ajouter', a==='fav'?'Ajoute des ★ favoris sur les fiches.':'Note des fiches 4-5★ d\'abord.'); return; }
       keys.slice(0,10-sel.length).forEach(x=>sel.push(x));
@@ -5059,7 +5251,7 @@ function renderRecommendations(){
   });
   Object.keys(ratings).forEach(key=>{
     if(key.startsWith('char:')) return;
-    const val = ratings[key][currentUser.email];
+    const val = (ratings[key]||{})[currentUser.uid];
     if(val >= 4){
       const r = resolveItemByKey(key);
       if(r && r.item) r.item.genres.forEach(g=> genreScore[g] = (genreScore[g]||0) + val - 3);
@@ -5182,7 +5374,7 @@ function isHoneypotFilled(inputId){
 // ============== INIT ==============
 (async function init(){
   const noteEl = document.getElementById('form-note');
-  if(noteEl) noteEl.textContent = "Compte réellement sauvegardé (Firebase) — visible par tous les visiteurs du site. N'utilise pas un mot de passe que tu utilises ailleurs.";
+  if(noteEl) noteEl.textContent = "Connexion sécurisée par Google Firebase : ton mot de passe est chiffré et n'est jamais visible, même par ANIMEDEX.";
   initCookieBanner();
   showLoadingBar();
   await loadPersistentData();
@@ -5908,7 +6100,7 @@ header .brand .sub{display:none;}
   var SITE='https://animedexfr.fr';
   function whenFB(fn){ if(window.fbReady) fn(); else window.addEventListener('firebase-ready',fn,{once:true}); }
   function me(){ return (typeof currentUser!=='undefined')?currentUser:null; }
-  function uidOf(u){ return 'u'+simpleHash(String(u.email).toLowerCase()); }
+  function uidOf(u){ return (u && u.uid) ? u.uid : (window.fbUid || ''); }
   function isAdmin(){ var u=me(); return !!u && ADMINS.indexOf(String(u.email).toLowerCase())>-1; }
   function adminUid(){ return ADMINS.map(function(e){return 'u'+simpleHash(e);}); }
 
@@ -6107,7 +6299,7 @@ header .brand .sub{display:none;}
     var list=msgs.filter(function(m){ return !blocked[m.uid]; });
     if(!list.length){ box.innerHTML='<div class="cm-empty">Aucun message ici pour le moment. Lance la discussion !</div>'; return; }
     box.innerHTML=window.mxBubbles(list.map(function(m){
-      var own=m.uid===mine, ad=admins.indexOf(m.uid)>-1;
+      var own=m.uid===mine, ad=m.a===1||admins.indexOf(m.uid)>-1;
       var acts=''; if(u){ if(own||adm) acts+='<button data-a="del" data-id="'+esc(m.id)+'">Supprimer</button>'; if(!own) acts+='<button data-a="rep" data-id="'+esc(m.id)+'">Signaler</button>'; if(adm&&!own) acts+='<button data-a="blk" data-id="'+esc(m.id)+'">Bloquer</button>'; }
       return {id:m.id,uid:m.uid,name:m.name||'Anonyme',ts:m.ts,own:own,admin:ad,acts:acts,body:esc(clean(m.text||''))};
     }),{showName:true});
@@ -6127,7 +6319,7 @@ header .brand .sub{display:none;}
     if(blocked[uidOf(u)]) return;
     if(Date.now()-lastSend<2000) return; lastSend=Date.now();
     inp.value='';
-    window.fbChatSend(room,{uid:uidOf(u),name:String(u.name||'Anonyme').slice(0,30),text:clean(t).slice(0,500),ts:Date.now()}).catch(function(){ inp.value=t; showErr('Message non envoyé (connexion ou règles Firebase).'); });
+    window.fbChatSend(room,Object.assign({uid:uidOf(u),name:String(u.name||'Anonyme').slice(0,30),text:clean(t).slice(0,500),ts:Date.now()},isAdmin()?{a:1}:{})).catch(function(){ inp.value=t; showErr('Message non envoyé (connexion ou règles Firebase).'); });
   }
   function showErr(t){ $('cm-msgs').insertAdjacentHTML('beforeend','<div class="cm-empty">'+esc(t)+'</div>'); }
   function stopChat(){ if(unsubChat){ unsubChat(); unsubChat=null; } if(unsubRep){ unsubRep(); unsubRep=null; } if(unsubBl){ unsubBl(); unsubBl=null; } }
@@ -6155,7 +6347,7 @@ header .brand .sub{display:none;}
   var FIELD={anime:'topAnime',manga:'topManga',character:'topCharacters',op:'topOp',ed:'topEd',ost:'topOst'};
   function renderRank(){
     $('cm-kinds').innerHTML=KINDS.map(function(k){ return '<button class="chip'+(k[0]===kind?' active':'')+'" data-k="'+k[0]+'">'+k[1]+'</button>'; }).join('');
-    var pts={},cnt={}; Object.keys(accounts||{}).forEach(function(em){ var a=accounts[em]; ((a&&a[FIELD[kind]])||[]).slice(0,10).forEach(function(k,i){ pts[k]=(pts[k]||0)+10-i; cnt[k]=(cnt[k]||0)+1; }); });
+    var pts={},cnt={}, PT=window.mxPublicTops||{}; Object.keys(PT).forEach(function(em){ var a=PT[em]; ((a&&a[FIELD[kind]])||[]).slice(0,10).forEach(function(k,i){ pts[k]=(pts[k]||0)+10-i; cnt[k]=(cnt[k]||0)+1; }); });
     var rows=Object.keys(pts).sort(function(a,b){ return pts[b]-pts[a]||cnt[b]-cnt[a]; }).map(function(k){ var r=resolveTopKey(k); return r?{r:r,p:pts[k],c:cnt[k]}:null; }).filter(Boolean).slice(0,20);
     $('cm-rank-list').innerHTML=rows.length?rows.map(function(x,i){ return '<div class="cm-rank-row" data-i="'+i+'"><div class="cm-rank-n">'+(i+1)+'</div><div class="cm-rank-img" style="'+(x.r.image?'background-image:url(\''+esc(x.r.image)+'\')':'')+'"></div><div><div class="cm-rank-t">'+esc(x.r.title)+'</div><div class="cm-rank-s">'+esc(x.r.sub||'')+'</div></div><div class="cm-rank-p"><b>'+x.p+' pts</b>'+x.c+' vote'+(x.c>1?'s':'')+'</div></div>'; }).join(''):'<div class="cm-empty">Personne n\'a encore fait son top ici. Va dans ton profil, « Modifier mon Top 10 », et sois le premier !</div>';
     $('cm-rank-list').querySelectorAll('.cm-rank-row').forEach(function(el){ el.onclick=function(){ rows[+el.dataset.i].r.onClick(); }; });
@@ -6363,7 +6555,7 @@ html.mx-has-wall header{background:color-mix(in srgb,var(--bg) 88%,transparent);
       if(!S.nChat) return;
       var known={};
       unW=window.fbChatListen('general',function(list){
-        var u=me(), mine=u?'u'+simpleHash(String(u.email).toLowerCase()):null;
+        var u=me(), mine=u?uidOf(u):null;
         if(!base){ list.forEach(function(m){ known[m.id]=1; }); base=true; return; }
         list.forEach(function(m){
           if(known[m.id]) return; known[m.id]=1;
@@ -7725,8 +7917,8 @@ var QRC=__r('index'),EC=__r('QRErrorCorrectLevel');window.mxQR=function(t){var q
 
   /* =============== AMIS =============== */
   function me(){ return (typeof currentUser!=='undefined')?currentUser:null; }
-  function uidOf(u){ return 'u'+simpleHash(String(u.email).toLowerCase()); }
-  function nameOfUid(uid,fb){ try{ for(var em in accounts){ if('u'+simpleHash(String(em).toLowerCase())===uid) return accounts[em].name||fb; } }catch(e){} return fb||'Ami'; }
+  function uidOf(u){ return (u && u.uid) ? u.uid : (window.fbUid || ''); }
+  function nameOfUid(uid,fb){ try{ var t=(window.mxPublicTops||{})[uid]; if(t&&t.name) return t.name; }catch(e){} return fb||'Ami'; }
   function whenFB(fn){ if(window.fbReady) fn(); else window.addEventListener('firebase-ready',fn,{once:true}); }
   var paneMode='list', pendingOpen=null, lastOut={}, friends=[], inbox=[], myUid=null, unF=null, unI=null, sent=[], friendsLoaded=false, inboxRaw=[], dmIn=[], unDm=null, unTh=null, thFriend=null, readTs={}, lastSend=0;
   try{ readTs=JSON.parse(localStorage.getItem('mx-dm-read')||'{}')||{}; }catch(e){}
@@ -8357,7 +8549,7 @@ function daysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return dkeyOf(d)}
 var TODAY=dkeyOf(new Date());
 function me(){try{return (typeof currentUser!=='undefined'&&currentUser)?currentUser:null}catch(e){return null}}
 function hash(s){try{return simpleHash(s)}catch(e){var h=5381;for(var i=0;i<s.length;i++){h=((h<<5)+h)+s.charCodeAt(i);h=h&h}return 'h'+Math.abs(h).toString(16)}}
-function uid(){var u=me();if(u&&u.email)return 'u'+hash(String(u.email).toLowerCase());var g=ls('mx_guest');if(!g){g='g'+Math.random().toString(36).slice(2,11);ls('mx_guest',g)}return g}
+function uid(){if(window.fbUid)return window.fbUid;var g=ls('mx_guest');if(!g){g='g'+Math.random().toString(36).slice(2,11);ls('mx_guest',g)}return g}
 function pseudo(){var u=me();if(u&&u.name)return String(u.name).slice(0,20);return ls('mx_pseudo')||''}
 function fbReady(){return new Promise(function(r){if(window.fbReady)return r(true);var t=setTimeout(function(){r(!!window.fbReady)},5000);window.addEventListener('firebase-ready',function(){clearTimeout(t);r(true)},{once:true})})}
 
@@ -8796,7 +8988,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function LA(){try{return ANIME}catch(e){return window.ANIME||[]}}
 function LM(){try{return MANGA}catch(e){return window.MANGA||[]}}
 function user(){try{return (typeof currentUser!=='undefined'&&currentUser)||null}catch(e){return null}}
-function myUid(){var u=user();try{return u&&u.email?'u'+simpleHash(String(u.email).toLowerCase()):''}catch(e){return ''}}
+function myUid(){return (window.fbMember&&user())?window.fbUid:''}
 function toast(a,b){try{if(typeof showToast==='function')showToast(a,b||'')}catch(e){}}
 function item(key){var i=String(key).indexOf(':');if(i<0)return null;var t=key.slice(0,i),id=key.slice(i+1),arr=t==='manga'?LM():LA();for(var k=0;k<arr.length;k++)if(arr[k].id===id)return {t:t,id:id,it:arr[k]};return null}
 function alOf(it){if(!it)return 0;if(it.al)return +it.al;var m=String(it.image||'').match(/\/b?x?(\d+)-/);return m?+m[1]:0}
@@ -8830,8 +9022,9 @@ async function subscription(create){
 async function pushSync(force){
   if(!enabled())return false;
   var sub=await subscription(false);if(!sub)return false;
-  var body={sub:sub.toJSON(),u:myUid(),f:follows(),p:P()};
-  var sig=JSON.stringify([body.sub.endpoint,body.u,body.f.map(function(x){return x.al}),body.p]);
+  var tk=null;try{if(myUid()&&window.fbAuth)tk=await window.fbAuth.token()}catch(e){}
+  var body={sub:sub.toJSON(),token:tk||undefined,f:follows(),p:P()};
+  var sig=JSON.stringify([body.sub.endpoint,myUid(),body.f.map(function(x){return x.al}),body.p]);
   if(!force&&L('mx_push_sig','')===sig&&Date.now()-L('mx_push_sigts',0)<3*864e5)return true;
   if(!L('mx_push_v2',0))body.legacy=1;
   var r=await fetch('/api/push?a=sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -8861,7 +9054,7 @@ window.mxPushDaily=async function(btn){
   btn.disabled=false;btn.textContent=window.mxDailyOn()?'🔕 Arrêter le rappel quotidien':'🔔 Me rappeler le défi chaque jour';
 };
 // invitation de jeu / demande d'ami / message : réveille le téléphone du destinataire
-window.mxPoke=function(to,k,n,g){try{if(!to)return;fetch('/api/push?a=poke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:to,k:k,n:String(n||'').slice(0,30),g:g||''}),keepalive:true}).catch(function(){})}catch(e){}};
+window.mxPoke=async function(to,k,n,g){try{if(!to||!myUid()||!window.fbAuth)return;var tk=await window.fbAuth.token();fetch('/api/push?a=poke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tk,to:to,k:k,n:String(n||'').slice(0,30),g:g||''}),keepalive:true}).catch(function(){})}catch(e){}};
 
 /* ---------- synchro du compte (Firestore chat_meta/ml_<uid>) ---------- */
 var sT=null;
@@ -9044,19 +9237,27 @@ function delBox(){
   });
 }
 async function deleteAccount(){
-  var u=user();if(!u)return;var email=u.email,name=u.name,uid=myUid();
-  try{
-    var sameName=Object.keys(accounts).filter(function(k){return accounts[k]&&accounts[k].name===name}).length;
-    delete accounts[email];delete userFavorites[email];
-    Object.keys(ratings).forEach(function(k){if(ratings[k]&&ratings[k][email]!==undefined)delete ratings[k][email]});
-    if(sameName<=1)Object.keys(comments).forEach(function(k){(comments[k]||[]).forEach(function(c){if(c&&c.author===name)c.author='Membre supprimé'})});
-    if(typeof savePersistentData==='function')await Promise.race([savePersistentData(),new Promise(function(r){setTimeout(r,6000)})]);
-  }catch(e){}
-  var K='AIzaSyA3TQ1qM2DkJiYoLv7TbmhJl-By3QwDq1Y',B='https://firestore.googleapis.com/v1/projects/lyrikanimemanga/databases/(default)/documents/chat_meta/';
-  if(uid)await Promise.all(['xp_','ml_'].map(function(p){return fetch(B+p+uid+'?key='+K,{method:'DELETE'}).catch(function(){})}));
+  var u=user();if(!u||!window.fbMember)return;var uid=window.fbUid,btn=document.getElementById('mx-del-ok');
+  var wait=function(p){return Promise.race([p,new Promise(function(r){setTimeout(r,6000)})]).catch(function(){})};
+  // 1) les données dans la base (les règles n'autorisent que le propriétaire)
+  await wait(Promise.all([
+    window.fbUserDel(uid),window.fbTopsDel(uid),
+    window.fbDocDel('chat_meta','xp_'+uid),window.fbDocDel('chat_meta','ml_'+uid),window.fbDocDel('social_friends',uid)
+  ].map(function(p){return p.catch(function(){})})));
+  await wait(Promise.all(Object.keys(ratings).filter(function(k){return ratings[k]&&ratings[k][uid]!==undefined}).map(function(k){delete ratings[k][uid];return window.fbRatingSet(k,uid,null).catch(function(){})})));
+  var mine=[];Object.keys(comments).forEach(function(k){(comments[k]||[]).forEach(function(c){if(c&&c.uid===uid&&c.id&&c.id!=='tmp')mine.push(c.id)})});
+  await wait(Promise.all(mine.map(function(id){return window.fbCommentDel(id).catch(function(){})})));
   try{if(enabled())await disable()}catch(e){}
+  // 2) le compte de connexion lui-même
+  try{await window.fbAuth.remove()}
+  catch(e){
+    if(e&&e.code==='auth/requires-recent-login'){
+      toast('Reconnexion nécessaire','Par sécurité, déconnecte-toi puis reconnecte-toi, et relance la suppression : tes données sont déjà effacées.');
+      if(btn){btn.disabled=false;btn.textContent='Oui, supprimer définitivement'}return;
+    }
+  }
   try{Object.keys(localStorage).forEach(function(k){if(/^mx|^animedex/i.test(k))localStorage.removeItem(k)})}catch(e){}
-  try{currentUser=null;if(typeof forgetSession==='function')forgetSession();if(typeof renderAuthArea==='function')renderAuthArea();if(typeof switchView==='function')switchView('anime')}catch(e){}
+  try{currentUser=null;accounts={};userFavorites={};if(typeof renderAuthArea==='function')renderAuthArea();if(typeof switchView==='function')switchView('anime')}catch(e){}
   toast('Compte supprimé','Ton compte et tes données ont été effacés.');
   setTimeout(function(){location.reload()},1800);
 }
