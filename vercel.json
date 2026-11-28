@@ -19,6 +19,22 @@
   ],
   "rewrites": [
     {
+      "source": "/anime/genre/:g",
+      "destination": "/api/fiche?type=anime&genre=:g"
+    },
+    {
+      "source": "/manga/genre/:g",
+      "destination": "/api/fiche?type=manga&genre=:g"
+    },
+    {
+      "source": "/en/anime/genre/:g",
+      "destination": "/api/fiche?type=anime&genre=:g&lang=en"
+    },
+    {
+      "source": "/en/manga/genre/:g",
+      "destination": "/api/fiche?type=manga&genre=:g&lang=en"
+    },
+    {
       "source": "/en",
       "destination": "/index.html"
     },
