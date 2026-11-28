@@ -1,0 +1,316 @@
+{
+"action": {
+"fr": "Action",
+"en": "Action",
+"ifr": "L'action est le cœur battant de l'animation japonaise : combats chorégraphiés, pouvoirs spectaculaires et héros qui se dépassent face à des adversaires toujours plus forts. Le genre va du shōnen nerveux, où l'amitié et l'entraînement font la différence, aux récits plus sombres où chaque affrontement a un prix. C'est souvent là que les studios montrent leur savoir-faire : une bonne scène de combat tient autant à la mise en scène qu'à l'enjeu émotionnel qui la porte. Si tu débutes, commence par une série courte et très rythmée ; si tu cherches quelque chose de plus profond, tourne-toi vers les séries où l'action sert une réflexion sur la guerre, la vengeance ou le pouvoir.",
+"ien": "Action is the beating heart of Japanese animation: choreographed fights, spectacular powers and heroes pushing past their limits against ever stronger opponents. The genre ranges from punchy shonen, where friendship and training make the difference, to darker stories where every fight comes at a price. If you're new, start with a short, fast-paced series; for something deeper, look for shows where the action serves a reflection on war, revenge or power.",
+"pa": [
+"jjk",
+"fmab",
+"demon-slayer",
+"mob-psycho"
+],
+"pm": [
+"berserk",
+"chainsaw-man-manga",
+"one-punch-man",
+"kingdom"
+]
+},
+"drame": {
+"fr": "Drame",
+"en": "Drama",
+"ifr": "Le drame regroupe les histoires qui misent avant tout sur l'émotion : deuil, maladie, relations brisées, choix impossibles. Ces séries prennent le temps de construire leurs personnages pour que chaque épreuve touche vraiment. On y trouve aussi bien des récits intimistes, centrés sur deux ou trois personnes, que de grandes fresques où le destin d'un pays se mêle aux vies individuelles. Le drame se combine très souvent avec d'autres genres : romance, musique, sport ou fantasy. Prévois des mouchoirs pour certaines, et sache que les plus marquantes sont souvent celles qui restent sobres et laissent les silences parler.",
+"ien": "Drama gathers stories that rely above all on emotion: grief, illness, broken relationships, impossible choices. These series take time to build their characters so that every hardship truly hits. You'll find intimate stories about two or three people as well as sweeping sagas where a nation's fate mixes with individual lives. Drama often blends with romance, music, sports or fantasy.",
+"pa": [
+"violet-evergarden",
+"your-lie-in-april",
+"march-comes-in-like-a-lion",
+"clannad"
+],
+"pm": [
+"oyasumi-punpun-manga",
+"a-silent-voice-manga",
+"monster",
+"nana-manga"
+]
+},
+"comedie": {
+"fr": "Comédie",
+"en": "Comedy",
+"ifr": "La comédie japonaise a ses codes : réactions exagérées, running gags, duo comique (le « boke » qui dit n'importe quoi et le « tsukkomi » qui le reprend) et parodies qui s'amusent des clichés de l'anime lui-même. Certaines séries sont de pures comédies à sketches, d'autres glissent l'humour dans une romance, une aventure ou un quotidien scolaire. C'est le genre idéal pour des épisodes courts qui se regardent sans prise de tête, mais les meilleures comédies cachent souvent de vrais moments touchants. L'humour passe parfois mieux en version originale sous-titrée, car beaucoup de gags reposent sur des jeux de mots.",
+"ien": "Japanese comedy has its own codes: over-the-top reactions, running gags, comic duos (the 'boke' who says nonsense and the 'tsukkomi' who corrects him) and parodies poking fun at anime clichés. Some series are pure sketch comedies, others slip humor into romance, adventure or school life. The best comedies often hide genuinely touching moments too.",
+"pa": [
+"kaguya-sama",
+"gintama",
+"konosuba",
+"saiki-k"
+],
+"pm": [
+"grand-blue-manga",
+"kaguya-sama-manga",
+"yotsuba",
+"gintama-manga"
+]
+},
+"fantasy": {
+"fr": "Fantasy",
+"en": "Fantasy",
+"ifr": "La fantasy emmène dans des mondes où la magie, les créatures et les royaumes imaginaires font partie du quotidien. Le genre couvre la grande aventure épique comme les récits plus contemplatifs qui prennent le temps d'explorer un univers. Ces dernières années, il est très lié à l'isekai, où un personnage venu de notre monde se retrouve transporté dans un monde de fantasy, mais il existe aussi beaucoup d'œuvres qui se déroulent entièrement dans leur propre univers, avec leurs règles, leur histoire et leurs peuples. Pour bien choisir, regarde si tu préfères le combat, l'exploration ou la vie des personnages dans ce monde.",
+"ien": "Fantasy takes you to worlds where magic, creatures and imaginary kingdoms are part of everyday life. The genre covers epic adventure as well as more contemplative stories that take time to explore a world. It's closely tied to isekai these days, but many works take place entirely in their own universe, with their own rules, history and peoples.",
+"pa": [
+"frieren-anime",
+"made-in-abyss",
+"dungeon-meshi",
+"ranking-of-kings"
+],
+"pm": [
+"frieren",
+"witch-hat-atelier",
+"berserk",
+"claymore"
+]
+},
+"romance": {
+"fr": "Romance",
+"en": "Romance",
+"ifr": "La romance en anime et en manga va bien au-delà de l'histoire d'amour classique. Il y a les comédies romantiques où deux personnages trop fiers pour avouer leurs sentiments se livrent une bataille d'orgueil, les romances lycéennes tout en douceur, les histoires d'adultes plus matures, et les récits où l'amour se mêle au drame. Le genre est historiquement porté par le shōjo et le josei, mais beaucoup de shōnen et de seinen y font une large place. Un bon conseil : choisis selon le ton que tu cherches, léger et drôle ou émouvant, car deux romances peuvent n'avoir presque rien en commun.",
+"ien": "Romance in anime and manga goes far beyond the classic love story: romantic comedies where two proud characters refuse to confess, gentle high-school romances, more mature adult stories, and tales where love meets drama. Choose by tone, light and funny or moving, because two romances can have almost nothing in common.",
+"pa": [
+"kaguya-sama",
+"toradora",
+"horimiya",
+"fruits-basket"
+],
+"pm": [
+"kimi-ni-todoke-manga",
+"nana-manga",
+"horimiya-manga",
+"blue-box-manga"
+]
+},
+"aventure": {
+"fr": "Aventure",
+"en": "Adventure",
+"ifr": "L'aventure, c'est l'appel du voyage : partir à la recherche d'un trésor, explorer un monde inconnu, traverser des contrées dangereuses avec une bande de compagnons. Le genre fait la part belle à la découverte et à la camaraderie, avec des arcs qui s'enchaînent à chaque nouvelle destination. Il a donné certaines des séries les plus longues et les plus populaires de l'histoire, mais aussi des œuvres plus courtes et plus mélancoliques, où le voyage compte autant que la destination. Si tu as peur des séries très longues, il existe beaucoup d'aventures en une ou deux saisons qui se suffisent à elles-mêmes.",
+"ien": "Adventure is the call of the journey: hunting for treasure, exploring unknown lands, crossing dangerous regions with a band of companions. It gave us some of the longest and most popular series ever, but also shorter, more melancholic works where the journey matters as much as the destination.",
+"pa": [
+"one-piece",
+"hxh",
+"made-in-abyss",
+"cowboy-bebop"
+],
+"pm": [
+"one-piece-manga",
+"made-in-abyss-manga",
+"golden-kamuy",
+"vinland-saga-manga"
+]
+},
+"slice-of-life": {
+"fr": "Slice of Life",
+"en": "Slice of Life",
+"ifr": "Le slice of life, littéralement « tranche de vie », raconte le quotidien : le lycée, le travail, une passion, des amitiés. Pas de grand méchant ni de fin du monde, mais des petits moments observés avec attention, de l'humour et souvent beaucoup de tendresse. Ce sont des séries réconfortantes, parfaites pour décompresser, qu'on appelle parfois « iyashikei », les séries qui apaisent. Le genre peut aussi être plus mélancolique quand il parle de solitude, de deuil ou du passage à l'âge adulte. Ne te fie pas à l'absence d'intrigue : les meilleures tranches de vie sont souvent celles dont on se souvient le plus longtemps.",
+"ien": "Slice of life tells everyday stories: school, work, a passion, friendships. No big villain or end of the world, just small moments observed with care, humor and often a lot of tenderness. Many are comforting 'iyashikei' shows, perfect to unwind, while others are more melancholic about loneliness or growing up.",
+"pa": [
+"bocchi-the-rock",
+"laid-back-camp",
+"k-on",
+"mushishi"
+],
+"pm": [
+"yotsuba",
+"barakamon-manga",
+"silver-spoon-manga",
+"skip-and-loafer-manga"
+]
+},
+"sci-fi": {
+"fr": "Sci-Fi",
+"en": "Sci-Fi",
+"ifr": "La science-fiction japonaise a profondément marqué le genre dans le monde entier : cyberpunk, voyages dans le temps, intelligences artificielles, conquête spatiale. Ces séries utilisent un futur ou une technologie imaginaire pour poser des questions bien réelles sur l'identité, la société, la mémoire ou la guerre. Certaines sont des classiques qui ont inspiré le cinéma occidental, d'autres de vrais casse-têtes à suivre attentivement. Le genre recoupe souvent le mecha et le thriller. Si tu veux commencer, choisis une série courte et autonome : beaucoup des meilleures œuvres de science-fiction tiennent en une saison ou un film.",
+"ien": "Japanese science fiction left a deep mark on the genre worldwide: cyberpunk, time travel, artificial intelligence, space exploration. These series use an imaginary future to ask very real questions about identity, society, memory or war. Many of the best fit in a single season or a film.",
+"pa": [
+"steins-gate",
+"cowboy-bebop",
+"ghost-in-the-shell-sac",
+"psycho-pass"
+],
+"pm": [
+"akira",
+"pluto",
+"blame",
+"land-of-the-lustrous-manga"
+]
+},
+"surnaturel": {
+"fr": "Surnaturel",
+"en": "Supernatural",
+"ifr": "Le surnaturel puise dans les fantômes, les démons, les esprits et les malédictions, souvent inspirés du folklore japonais : yōkai, divinités shintō, rituels anciens. Le genre peut être effrayant, mais aussi poétique ou franchement drôle. On y croise des exorcistes qui combattent des fléaux invisibles, des adolescents capables de voir ce que les autres ignorent, ou des récits contemplatifs sur la frontière entre les vivants et les morts. C'est une excellente porte d'entrée vers la culture japonaise, car beaucoup de ces séries s'appuient sur des croyances et des légendes réelles.",
+"ien": "Supernatural stories draw on ghosts, demons, spirits and curses, often inspired by Japanese folklore: yokai, Shinto deities, ancient rituals. The genre can be scary, but also poetic or downright funny, and it's a great gateway into Japanese culture since many series rely on real beliefs and legends.",
+"pa": [
+"jjk",
+"mob-psycho",
+"natsume-yuujinchou",
+"noragami"
+],
+"pm": [
+"jjk-manga",
+"mushishi-manga",
+"dandadan-manga",
+"natsume-yuujinchou-manga"
+]
+},
+"mystere": {
+"fr": "Mystère",
+"en": "Mystery",
+"ifr": "Le mystère regroupe les enquêtes, les énigmes et les secrets à percer. Détectives de génie, affaires de meurtre, villages aux traditions inquiétantes ou jeux mortels dont il faut comprendre les règles : ces séries invitent le spectateur à mener l'enquête en même temps que les personnages. Les meilleures distillent les indices avec soin et réservent des retournements qu'on n'avait pas vus venir, tout en restant cohérentes quand on les revoit. Le genre se mêle volontiers au thriller psychologique, à l'horreur ou au surnaturel. Évite de lire les commentaires avant d'avoir fini : le plaisir tient beaucoup à la surprise.",
+"ien": "Mystery covers investigations, riddles and secrets to uncover: genius detectives, murder cases, villages with unsettling traditions or deadly games whose rules must be understood. The best ones plant clues carefully and deliver twists you didn't see coming. Avoid spoilers: the fun is in the surprise.",
+"pa": [
+"death-note",
+"erased",
+"hyouka",
+"higurashi"
+],
+"pm": [
+"monster",
+"20th-century-boys",
+"death-note-manga",
+"detective-conan-manga"
+]
+},
+"shonen": {
+"fr": "Shonen",
+"en": "Shonen",
+"ifr": "Le shōnen désigne à l'origine les mangas destinés aux jeunes garçons, publiés dans des magazines comme le Weekly Shōnen Jump. Ce n'est donc pas un genre au sens strict mais une cible éditoriale, même si ses codes sont devenus célèbres : un héros déterminé, des amis fidèles, des rivaux, de l'entraînement et des combats de plus en plus intenses. Le shōnen a donné les séries les plus vendues de l'histoire et reste la porte d'entrée de la plupart des fans. Aujourd'hui, beaucoup d'œuvres shōnen jouent avec ces codes et proposent des histoires plus sombres ou plus surprenantes qu'on ne l'imagine.",
+"ien": "Shonen originally refers to manga aimed at young boys, published in magazines like Weekly Shonen Jump. It's a target audience rather than a genre, but its codes are famous: a determined hero, loyal friends, rivals, training and ever more intense fights. Many modern shonen play with these codes and tell darker, more surprising stories.",
+"pa": [
+"naruto",
+"hxh",
+"jjk",
+"demon-slayer"
+],
+"pm": [
+"one-piece-manga",
+"naruto-manga",
+"hxh-manga",
+"jjk-manga"
+]
+},
+"psychologique": {
+"fr": "Psychologique",
+"en": "Psychological",
+"ifr": "Les séries psychologiques s'intéressent à ce qui se passe dans la tête des personnages : manipulation, obsession, traumatisme, doute, identité. L'action y est souvent secondaire, remplacée par des duels d'esprit, des dilemmes moraux ou une plongée dans la détresse d'un personnage. Ce sont des œuvres exigeantes, parfois dérangeantes, qui marquent durablement et invitent à la réflexion, voire à plusieurs visionnages. Certaines abordent des sujets lourds comme la dépression ou la violence : n'hésite pas à te renseigner un peu avant de commencer si tu es sensible à ces thèmes.",
+"ien": "Psychological series focus on what happens inside the characters' heads: manipulation, obsession, trauma, doubt, identity. Action is often secondary, replaced by battles of wits and moral dilemmas. They're demanding, sometimes disturbing works that stay with you; some deal with heavy topics, so check a little before starting if you're sensitive to them.",
+"pa": [
+"death-note",
+"evangelion",
+"perfect-blue",
+"monster-anime"
+],
+"pm": [
+"oyasumi-punpun-manga",
+"monster",
+"blood-on-the-tracks-manga",
+"the-flowers-of-evil-manga"
+]
+},
+"seinen": {
+"fr": "Seinen",
+"en": "Seinen",
+"ifr": "Le seinen est la catégorie destinée aux jeunes adultes et aux adultes. Comme le shōnen, c'est une cible éditoriale plutôt qu'un genre : on y trouve de l'action, de l'historique, de la science-fiction ou de la tranche de vie, mais avec des thèmes plus matures, une violence parfois plus crue et des personnages moralement ambigus. Les récits prennent souvent leur temps et refusent les solutions faciles. Beaucoup de chefs-d'œuvre du manga sont des seinen, et c'est la catégorie idéale si tu as l'impression d'avoir fait le tour des shōnen et que tu cherches des histoires plus complexes.",
+"ien": "Seinen is the category aimed at young adults and adults. Like shonen, it's a target audience rather than a genre, covering action, history, sci-fi or slice of life with more mature themes and morally ambiguous characters. Many manga masterpieces are seinen, ideal if you feel you've seen it all in shonen.",
+"pa": [
+"vinland-saga",
+"monster-anime",
+"mushishi",
+"berserk-1997"
+],
+"pm": [
+"berserk",
+"vagabond",
+"vinland-saga-manga",
+"pluto"
+]
+},
+"horreur": {
+"fr": "Horreur",
+"en": "Horror",
+"ifr": "L'horreur japonaise a un style bien à elle : plus que les sursauts, elle mise sur le malaise, l'étrange et l'angoisse qui s'installe. Créatures difformes, malédictions, survie face à des monstres ou spirales obsédantes : le genre a donné des œuvres cultes, notamment en manga où des auteurs comme Junji Itō ont imposé un imaginaire unique. En animé, l'horreur se mêle souvent à l'action ou au surnaturel, avec des affrontements sanglants. Certaines séries sont très graphiques ; d'autres jouent davantage sur la suggestion et l'atmosphère, ce qui les rend souvent encore plus inquiétantes.",
+"ien": "Japanese horror has its own style: more than jump scares, it relies on unease, the uncanny and creeping dread. It produced cult works, especially in manga where authors like Junji Ito created a unique imagery. Some series are very graphic; others rely on atmosphere and suggestion, often making them even more unsettling.",
+"pa": [
+"parasyte",
+"another",
+"devilman-crybaby",
+"higurashi"
+],
+"pm": [
+"uzumaki",
+"tomie",
+"gyo",
+"parasyte-manga"
+]
+},
+"thriller": {
+"fr": "Thriller",
+"en": "Thriller",
+"ifr": "Le thriller, c'est la tension permanente : un compte à rebours, un jeu de survie, une traque ou une conspiration dont les héros doivent sortir vivants. Ces séries se dévorent, car chaque épisode se termine sur une question qui donne envie de lancer le suivant. On y croise des génies qui s'affrontent par stratégies interposées, des jeux d'argent où tout se joue au bluff et des enquêtes où le danger rôde partout. Le genre se combine naturellement au mystère et au psychologique. Idéal pour un marathon de week-end, à condition de ne pas avoir besoin de dormir tôt.",
+"ien": "Thriller means constant tension: a countdown, a survival game, a manhunt or a conspiracy the heroes must survive. These series are binge-worthy, as each episode ends on a question that makes you start the next one, perfect for a weekend marathon.",
+"pa": [
+"death-note",
+"kaiji",
+"terror-in-resonance",
+"summer-time-rendering"
+],
+"pm": [
+"monster",
+"liar-game-manga",
+"usogui-manga",
+"kaiji-manga"
+]
+},
+"sport": {
+"fr": "Sport",
+"en": "Sports",
+"ifr": "Les animés et mangas de sport sont réputés pour leur capacité à rendre passionnant n'importe quelle discipline, même celles qu'on ne connaît pas : volley, basket, football, boxe, tennis de table, baseball… On y suit une équipe ou un athlète qui progresse, affronte des rivaux charismatiques et vit des matchs aussi intenses que des combats. Au-delà de la compétition, ces séries parlent de travail, d'amitié, d'échec et de dépassement de soi, ce qui les rend touchantes même pour ceux qui n'aiment pas le sport. Beaucoup de fans affirment avoir découvert un sport grâce à elles.",
+"ien": "Sports anime and manga can make any discipline thrilling, even ones you don't know: volleyball, basketball, soccer, boxing, table tennis, baseball… Beyond competition, they talk about hard work, friendship, failure and pushing yourself, which makes them moving even for people who don't care about sports.",
+"pa": [
+"haikyu",
+"hajime-no-ippo",
+"ping-pong",
+"blue-lock-anime"
+],
+"pm": [
+"slam-dunk",
+"real-manga",
+"ashita-no-joe",
+"haikyu-manga"
+]
+},
+"mecha": {
+"fr": "Mecha",
+"en": "Mecha",
+"ifr": "Le mecha met en scène des robots géants pilotés par des humains. Né dans les années 1970, le genre a évolué en deux grandes branches : le « super robot », héroïque et spectaculaire, et le « real robot », plus réaliste, où les machines sont des armes de guerre produites en série. Derrière les combats, beaucoup de séries mecha parlent en réalité de guerre, de politique et du poids qui repose sur des pilotes souvent très jeunes. Le genre a produit certaines des œuvres les plus influentes de l'animation japonaise, et il continue de se renouveler.",
+"ien": "Mecha features giant robots piloted by humans. Since the 1970s it has split into 'super robot', heroic and spectacular, and 'real robot', where machines are mass-produced weapons of war. Behind the battles, many mecha series are really about war, politics and the burden placed on very young pilots.",
+"pa": [
+"evangelion",
+"code-geass",
+"gurren-lagann",
+"86-eighty-six"
+],
+"pm": []
+},
+"musique": {
+"fr": "Musique",
+"en": "Music",
+"ifr": "Les séries musicales racontent la passion de jouer, de chanter et de monter sur scène : groupes de rock lycéens, prodiges du piano, orchestres, jazz ou idoles. Elles ont l'avantage de se vivre autant à l'oreille qu'à l'écran, avec des morceaux composés spécialement et des concerts mis en scène avec soin. On y parle de trac, de travail acharné, d'amitié et parfois de deuil, la musique servant à exprimer ce que les personnages n'arrivent pas à dire. Sur ANIMEDEX, tu peux écouter les openings, endings et bandes originales de chaque série depuis sa fiche.",
+"ien": "Music series tell the passion of playing, singing and performing: high-school rock bands, piano prodigies, orchestras, jazz or idols. They're experienced with the ears as much as the eyes, with songs written for the show and carefully staged concerts. On ANIMEDEX you can listen to each series' openings, endings and soundtrack.",
+"pa": [
+"bocchi-the-rock",
+"your-lie-in-april",
+"k-on",
+"sound-euphonium"
+],
+"pm": []
+}
+}

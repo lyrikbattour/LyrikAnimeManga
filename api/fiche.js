@@ -16,6 +16,11 @@ for (const t of ['anime', 'manga']) DATA_EN[t] = DATA_FR[t].map(x => {
   });
 });
 const DB = { fr: DATA_FR, en: DATA_EN };
+const GEN = require('./_genres.json');
+const GSLUG = { fr: {}, en: {} }; for (const k of Object.keys(GEN)) { GSLUG.fr[GEN[k].fr] = k; GSLUG.en[GEN[k].en] = k; }
+const ART = { sport: ['meilleurs-animes-de-sport', 'Les meilleurs animés de sport'], drame: ['animes-les-plus-tristes', 'Les animés les plus tristes'], fantasy: ['decouvrir-isekai', "Découvrir l'isekai"], shonen: ['shonen-seinen-shojo-josei', 'Shōnen, seinen, shōjo, josei : les différences'], seinen: ['shonen-seinen-shojo-josei', 'Shōnen, seinen, shōjo, josei : les différences'], action: ['10-animes-pour-debuter', '10 animés pour débuter'], aventure: ['par-ou-commencer-one-piece', 'Par où commencer One Piece ?'] };
+const MIN_G = 8;
+const gCount = (lg, type, slug) => DB[lg][type].filter(x => (x.genres || []).includes(GEN[slug][lg])).length;
 let DATA = DATA_FR, LG = 'fr', P = '';
 const SITE = 'https://animedexfr.fr';
 const IDX = {}; for (const l of ['fr', 'en']) IDX[l] = { anime: new Map(DB[l].anime.map(x => [x.id, x])), manga: new Map(DB[l].manga.map(x => [x.id, x])) };
@@ -28,7 +33,7 @@ const TX = {
     simH1: t => `Si tu as aimé ${t}`, simLede: (n, u, t, g) => `${n} ${u} ensuite, choisis pour leurs points communs avec ${t} : ${g}.`, back: t => `Revoir la fiche de ${t}`, inApp: "Ouvrir dans l'appli",
     nextM: 'Les mangas à lire ensuite', nextA: 'Les animés à regarder ensuite', crossM: 'En animé aussi', crossA: 'À lire en manga', simNote: "Conseils calculés à partir des genres, de la cible et de l'époque de chaque série du catalogue ANIMEDEX.",
     listTM: n => `Tous les mangas (${n} fiches) | ANIMEDEX`, listTA: n => `Tous les animés (${n} fiches) | ANIMEDEX`, listDM: n => `Les ${n} mangas du catalogue ANIMEDEX : résumé, auteur et personnages de chaque série.`, listDA: n => `Les ${n} animés du catalogue ANIMEDEX : résumé, personnages, openings, endings et OST de chaque série.`,
-    catalog: 'Catalogue', az: n => `${n} fiches, de A à Z`, e404: 'Erreur 404', nf: 'Fiche introuvable', nfLede: "Cette fiche n'existe pas ou a changé d'adresse.", seeCat: 'Voir le catalogue', nfDesc: 'Cette fiche est introuvable sur ANIMEDEX.', locale: 'fr_FR', amazon: 'https://www.amazon.fr/s?k=', tag: 'animedexfr-21' },
+    catalog: 'Catalogue', az: n => `${n} fiches, de A à Z`, e404: 'Erreur 404', nf: 'Fiche introuvable', nfLede: "Cette fiche n'existe pas ou a changé d'adresse.", seeCat: 'Voir le catalogue', nfDesc: 'Cette fiche est introuvable sur ANIMEDEX.', locale: 'fr_FR', genre: 'Genre', byGenre: 'Par genre', gH1: (g, m) => `${m ? 'Mangas' : 'Animés'} ${g} : les séries à découvrir`, gT: (g, m, n) => `${m ? 'Mangas' : 'Animés'} ${g} : ${n} séries à découvrir | ANIMEDEX`, gPicks: 'Nos incontournables', gAll: (g, n) => `Toutes les séries ${g} (${n})`, gOther: m => `Les autres genres ${m ? 'de mangas' : "d'animés"}`, gCross: (g, m) => `${m ? 'Animés' : 'Mangas'} ${g} →`, gDesc: (g, m, n) => `${n} ${m ? 'mangas' : 'animés'} ${g} à découvrir : nos incontournables et toutes les séries du genre, avec résumé et personnages.`, amazon: 'https://www.amazon.fr/s?k=', tag: 'animedexfr-21' },
   en: { anime: 'Anime', manga: 'Manga', games: 'Games', home: 'Home', allA: 'All anime', allM: 'All manga', privacy: 'Privacy', foot: 'ANIMEDEX: unofficial fan-made encyclopedia · all works belong to their respective rights holders', kindA: 'Anime', kindM: 'Manga',
     tItemM: t => `${t} (manga): synopsis and characters | ANIMEDEX`, tItemA: t => `${t}: synopsis, characters, openings and OST | ANIMEDEX`, cover: 'Cover of ', open: 'Open the full page', listen: 'Listen to the music', games2: 'Quizzes and games',
     chars: t => `${t} characters`, music: t => `${t} music`, where: t => `Where to find ${t}`, affM: ['The manga (volume 1)', 'All volumes', 'Merchandise'], affA: ['Blu-ray / DVD', 'The manga', 'Figures'], affNote: 'Amazon affiliate links: ANIMEDEX may earn a commission at no cost to you.',
@@ -37,7 +42,7 @@ const TX = {
     simH1: t => `If you liked ${t}`, simLede: (n, u, t, g) => `${n} ${u} next, picked for what they share with ${t}: ${g}.`, back: t => `Back to the ${t} page`, inApp: 'Open in the app',
     nextM: 'Manga to read next', nextA: 'Anime to watch next', crossM: 'Also as an anime', crossA: 'Also as a manga', simNote: 'Picks based on the genre, demographic and era of each series in the ANIMEDEX catalog.',
     listTM: n => `All manga (${n} pages) | ANIMEDEX`, listTA: n => `All anime (${n} pages) | ANIMEDEX`, listDM: n => `The ${n} manga in the ANIMEDEX catalog: synopsis, author and characters for each series.`, listDA: n => `The ${n} anime in the ANIMEDEX catalog: synopsis, characters, openings, endings and OST for each series.`,
-    catalog: 'Catalog', az: n => `${n} pages, A to Z`, e404: 'Error 404', nf: 'Page not found', nfLede: "This page doesn't exist or has moved.", seeCat: 'See the catalog', nfDesc: "This page can't be found on ANIMEDEX.", locale: 'en_US', amazon: 'https://www.amazon.com/s?k=', tag: '' }
+    catalog: 'Catalog', az: n => `${n} pages, A to Z`, e404: 'Error 404', nf: 'Page not found', nfLede: "This page doesn't exist or has moved.", seeCat: 'See the catalog', nfDesc: "This page can't be found on ANIMEDEX.", locale: 'en_US', genre: 'Genre', byGenre: 'By genre', gH1: (g, m) => `${g} ${m ? 'manga' : 'anime'}: series to discover`, gT: (g, m, n) => `${g} ${m ? 'manga' : 'anime'}: ${n} series to discover | ANIMEDEX`, gPicks: 'Our must-sees', gAll: (g, n) => `All ${g} series (${n})`, gOther: m => `Other ${m ? 'manga' : 'anime'} genres`, gCross: (g, m) => `${g} ${m ? 'anime' : 'manga'} →`, gDesc: (g, m, n) => `${n} ${g} ${m ? 'manga' : 'anime'} to discover: our must-sees and every series in the genre, with synopsis and characters.`, amazon: 'https://www.amazon.com/s?k=', tag: '' }
 };
 let L = TX.fr;
 
@@ -67,6 +72,8 @@ h1{font-family:var(--display);font-size:clamp(30px,6vw,52px);line-height:1.02;le
 .kind{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
 .meta span{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border:1px solid var(--ink);padding:4px 8px}
+.meta a.gl{text-decoration:none}.meta a.gl span:hover{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none}.chips a{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border:1.5px solid var(--ink);padding:8px 11px}.chips a:hover{background:var(--ink);color:var(--bg)}.chips small{opacity:.6}
 .meta span.soft{border-color:var(--line);color:var(--ink-soft)}
 .sum{font-size:16px;max-width:62ch}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
@@ -140,7 +147,7 @@ function pageItem(it, type) {
   const title = isM ? L.tItemM(it.title) : L.tItemA(it.title);
   const desc = cut(it.summary, 158);
   const meta = [
-    ...(it.genres || []).map(g => `<span>${esc(g)}</span>`),
+    ...(it.genres || []).map(g => { const k = GSLUG[LG][g]; return k && gCount(LG, type, k) >= MIN_G ? `<a class="gl" href="${P}/${type}/genre/${k}"><span>${esc(g)}</span></a>` : `<span>${esc(g)}</span>`; }),
     it.year ? `<span class="soft">${esc(it.year)}</span>` : '',
     it.author ? `<span class="soft">${esc(it.author)}</span>` : '',
     it.status ? `<span class="soft">${esc(it.status)}</span>` : '',
@@ -262,9 +269,44 @@ function pageList(type) {
 <p class="kind">${L.catalog}</p>
 <h1>${isM ? L.allM : L.allA}</h1>
 <p class="lede">${desc}</p>
+<h2>${L.byGenre}</h2>
+${genreChips(type)}
 <h2>${L.az(items.length)}</h2>
 <ul class="grid">${items.map(x => card(x, type)).join('')}</ul>`;
   return shell({ title, desc, path: `/${type}`, body });
+}
+
+function genreChips(type, except) {
+  const ks = Object.keys(GEN).filter(k => k !== except).map(k => [k, gCount(LG, type, k)]).filter(p => p[1] >= MIN_G).sort((a, b) => b[1] - a[1]);
+  return `<ul class="chips">${ks.map(([k, n]) => `<li><a href="${P}/${type}/genre/${k}">${esc(GEN[k][LG])} <small>${n}</small></a></li>`).join('')}</ul>`;
+}
+function pageGenre(type, slug) {
+  const G = GEN[slug], gn = G[LG], isM = type === 'manga', other = isM ? 'anime' : 'manga';
+  const items = DATA[type].filter(x => (x.genres || []).includes(gn)).sort((a, b) => a.title.localeCompare(b.title, LG));
+  const picks = (isM ? G.pm : G.pa).map(i => IDX[LG][type].get(i)).filter(Boolean);
+  const intro = LG === 'en' ? G.ien : G.ifr;
+  const title = L.gT(gn, isM, items.length);
+  const desc = cut(L.gDesc(gn, isM, items.length), 158);
+  const crossN = gCount(LG, other, slug);
+  const art = LG === 'fr' && ART[slug];
+  const body = `
+<p class="crumb"><a href="${P}/">${L.home}</a> / <a href="${P}/${type}">${L[type]}</a> / ${L.genre} / ${esc(gn)}</p>
+<p class="kind">${L.genre} · ${isM ? L.kindM : L.kindA}</p>
+<h1>${esc(L.gH1(gn, isM))}</h1>
+<p class="lede" style="color:var(--ink);font-size:16.5px;line-height:1.65;max-width:68ch">${esc(intro)}</p>
+${crossN >= MIN_G || art ? `<div class="cta">${crossN >= MIN_G ? `<a class="btn" href="${P}/${other}/genre/${slug}">${esc(L.gCross(gn, isM))}</a>` : ''}${art ? `<a class="btn" href="/articles/${art[0]}.html">${esc(art[1])} →</a>` : ''}</div>` : ''}
+${picks.length ? `<h2>${L.gPicks}</h2><ol class="recos">${picks.map(x => `<li class="rc"><a href="${P}/${type}/${x.id}"><img loading="lazy" src="${esc(img(x.image))}" alt="${L.cover}${esc(x.title)}" width="96" height="144"></a><div><h3><a href="${P}/${type}/${x.id}">${esc(x.title)}</a></h3><p class="why">${esc([x.year, ...(x.genres || []).slice(0, 3)].filter(Boolean).join(' · '))}</p><p>${esc(cut(x.summary, 260))}</p></div></li>`).join('')}</ol>` : ''}
+<h2>${L.gAll(esc(gn), items.length)}</h2>
+<ul class="grid">${items.map(x => card(x, type)).join('')}</ul>
+<h2>${L.gOther(isM)}</h2>
+${genreChips(type, slug)}`;
+  const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: L.gH1(gn, isM), description: desc, url: `${SITE}${P}/${type}/genre/${slug}`, inLanguage: LG,
+    mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.slice(0, 50).map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}${P}/${type}/${x.id}`, name: x.title })) } },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: L.home, item: SITE + P + '/' },
+      { '@type': 'ListItem', position: 2, name: L[type], item: `${SITE}${P}/${type}` },
+      { '@type': 'ListItem', position: 3, name: gn, item: `${SITE}${P}/${type}/genre/${slug}` }] }];
+  return shell({ title, desc, path: `/${type}/genre/${slug}`, image: picks[0] ? img(picks[0].image) : '', body, ld });
 }
 
 function notFound(type) {
@@ -281,6 +323,12 @@ module.exports = (req, res) => {
   const type = q.type === 'manga' ? 'manga' : 'anime';
   const id = String(q.id || '').toLowerCase();
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  if (q.genre !== undefined) {
+    const k = String(q.genre).toLowerCase();
+    if (!GEN[k] || gCount(LG, type, k) < MIN_G) { res.setHeader('X-Robots-Tag', 'noindex'); return res.status(404).send(notFound(type)); }
+    res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
+    return res.status(200).send(pageGenre(type, k));
+  }
   if (!id) {
     res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
     return res.status(200).send(pageList(type));
