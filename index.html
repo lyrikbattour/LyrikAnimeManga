@@ -312,6 +312,60 @@
   .comment-text{font-size:13.5px; color:var(--ink); line-height:1.55; padding-left:36px;}
   .comment-empty{font-size:12.5px; color:var(--ink-faint); font-style:italic;}
 
+
+
+  /* ---- jeux v23 ---- */
+  .g-card{border:2px solid var(--ink); padding:22px 18px; background:var(--bg); text-align:left;}
+  .g-sub{margin:0 0 10px; color:var(--ink-soft); font-size:14px}
+  .g-order{margin:0; padding-left:22px; display:grid; gap:4px; font-weight:700; font-size:16px}
+  .g-order li::marker{color:var(--accent)}
+  .g-clock{font-family:var(--display); font-size:44px; text-align:center; min-height:52px; margin-top:12px}
+  .g-clock.low{color:var(--accent)}
+  .g-rules{max-width:720px; margin:-6px 0 18px; border:1.5px solid var(--ink); background:var(--bg)}
+  .g-rules summary{cursor:pointer; padding:11px 14px; font-family:var(--mono); font-size:11.5px; letter-spacing:1.2px; text-transform:uppercase; list-style:none}
+  .g-rules summary::-webkit-details-marker{display:none}
+  .g-rules summary::after{content:' ▾'}
+  .g-rules[open] summary::after{content:' ▴'}
+  .g-rules > div{padding:0 16px 14px; font-size:14px; line-height:1.55}
+  .g-rules ol{margin:0 0 8px; padding-left:20px} .g-rules li{margin:4px 0} .g-rules p{margin:0; color:var(--ink-soft)}
+  /* ---- quiz v23 ---- */
+  .qz-card{border:2px solid var(--ink); padding:26px 22px; background:var(--bg); text-align:left;}
+  .qz-f{margin-bottom:18px}
+  .qz-l{font-family:var(--mono); font-size:10.5px; letter-spacing:1.4px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:8px}
+  .qz-seg{display:flex; flex-wrap:wrap; gap:6px}
+  .qz-seg button{border:1.5px solid var(--ink); background:var(--bg); color:var(--ink); font-family:var(--mono); font-size:11.5px; letter-spacing:.5px; padding:10px 12px; cursor:pointer}
+  .qz-seg button.on{background:var(--ink); color:var(--bg)}
+  .qz-go{display:block; width:100%; margin-top:6px; border:2px solid var(--ink); background:var(--ink); color:var(--bg); font-family:var(--mono); font-size:13px; letter-spacing:2px; text-transform:uppercase; padding:15px; cursor:pointer}
+  .qz-ghost{border:2px solid var(--ink); background:var(--bg); color:var(--ink); font-family:var(--mono); font-size:12px; letter-spacing:1px; text-transform:uppercase; padding:13px; cursor:pointer}
+  .qz-rec{margin:14px 0 0; font-weight:700; text-align:center}
+  .qz-tip{margin:6px 0 0; font-size:12px; color:var(--ink-faint); text-align:center}
+  .qz-hud{display:flex; justify-content:space-between; align-items:center; gap:10px; font-family:var(--mono); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:8px}
+  .qz-hud b{color:var(--ink); font-size:15px}
+  .qz-combo{min-width:60px; text-align:right; font-weight:700}
+  .qz-combo.hot{color:var(--accent); animation:qzPulse .6s ease}
+  @keyframes qzPulse{50%{transform:scale(1.15)}}
+  .qz-timer{height:6px; border:1.5px solid var(--ink); margin-bottom:14px; overflow:hidden}
+  .qz-timer i{display:block; height:100%; width:100%; background:var(--ink); transition:width .1s linear}
+  .qz-timer i.low{background:var(--accent)}
+  .qz-q{font-family:var(--display); font-size:20px; margin:0 0 18px; line-height:1.2}
+  .quiz-visual.qz-clear{background-size:cover; background-position:center 20%; width:170px; height:170px}
+  .quiz-opt kbd{display:inline-block; min-width:18px; margin-right:8px; font-family:var(--mono); font-size:10px; color:var(--ink-faint); border:1px solid var(--line); padding:1px 4px}
+  .quiz-opt.qz-off{opacity:.25}
+  .qz-help{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:14px}
+  .qz-hbtn{border:1.5px dashed var(--ink); background:var(--bg); color:var(--ink); font-size:12.5px; padding:8px 12px; cursor:pointer}
+  .qz-hbtn small{color:var(--ink-faint); margin-left:4px} .qz-hbtn:disabled{opacity:.35; cursor:default}
+  .qz-pts{min-height:22px; margin-top:14px; font-weight:700}
+  .qz-quit{margin:16px auto 0; display:block; border:0; background:none; color:var(--ink-faint); font-family:var(--mono); font-size:11px; text-decoration:underline; cursor:pointer}
+  .qz-big{font-family:var(--display); font-size:44px; text-align:center; line-height:1}
+  .qz-badge{text-align:center; margin:10px 0 16px; color:var(--ink-soft); font-weight:600} .qz-badge.on{color:var(--accent); font-size:18px}
+  .qz-stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:16px}
+  .qz-stats div{border:1.5px solid var(--ink); padding:10px 6px; text-align:center; font-size:11.5px; color:var(--ink-soft)} .qz-stats b{display:block; font-size:20px; color:var(--ink)}
+  .qz-btns{display:grid; gap:8px}
+  .qz-recap{list-style:none; padding:0; margin:0; display:grid; gap:4px}
+  .qz-recap button{width:100%; display:flex; gap:10px; align-items:baseline; text-align:left; border:0; border-bottom:1px solid var(--line); background:none; color:var(--ink); padding:8px 2px; cursor:pointer; font:inherit}
+  .qz-recap span{font-weight:700} .qz-recap .ok span{color:#1a9c4a} .qz-recap .ko span{color:var(--accent)}
+  .qz-recap small{margin-left:auto; color:var(--ink-faint); font-size:12px; text-align:right}
+  @media (max-width:640px){ .qz-card{padding:20px 14px} .qz-seg button{flex:1 1 auto} .quiz-stage{padding:26px 16px} }
   .quiz-wrap{max-width:640px; margin:0 auto; text-align:center;}
   .quiz-score{font-family:var(--mono); font-size:12px; letter-spacing:1px; color:var(--ink-soft); text-transform:uppercase; margin-bottom:22px;}
   .quiz-score b{color:var(--ink); font-size:15px;}
@@ -1224,23 +1278,47 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!done)close
     <div class="hero">
       <span class="tag">Mini-jeu</span>
       <h2>Devine qui est-ce.</h2>
-      <p>Un indice — visuel flouté ou description — et quatre noms possibles. Combien peux-tu en réussir d'affilée ?</p>
+      <p>Portrait flouté, indice ou personnage à replacer dans sa série : enchaîne les bonnes réponses pour faire grimper ton combo.</p>
     </div>
     <div class="quiz-wrap">
-      <div class="quiz-score">Score <b id="quiz-score">0</b> · Manche <span id="quiz-round">1</span></div>
-      <div class="quiz-stage">
-        <div class="stamp-badge" id="quiz-stamp">CORRECT</div>
-        <div class="quiz-mode-toggle">
-          <button class="qmode active" data-mode="mix">Mix</button>
-          <button class="qmode" data-mode="silhouette">Visuel flouté</button>
-          <button class="qmode" data-mode="clue">Indice texte</button>
+      <!-- réglages -->
+      <div id="qz-setup" class="qz-card">
+        <div class="qz-f"><div class="qz-l">Mode</div><div class="qz-seg" data-k="mode">
+          <button type="button" data-v="mix">Mix</button><button type="button" data-v="visual">Portrait flouté</button><button type="button" data-v="clue">Indice texte</button><button type="button" data-v="series">Quelle série ?</button></div></div>
+        <div class="qz-f"><div class="qz-l">Séries</div><div class="qz-seg" data-k="pool">
+          <button type="button" data-v="pop">Les plus connues</button><button type="button" data-v="all">Tout le catalogue</button></div></div>
+        <div class="qz-f"><div class="qz-l">Partie</div><div class="qz-seg" data-k="len">
+          <button type="button" data-v="10">10 questions</button><button type="button" data-v="20">20 questions</button><button type="button" data-v="survie">Survie (3 vies)</button></div></div>
+        <div class="qz-f"><div class="qz-l">Chrono</div><div class="qz-seg" data-k="timer">
+          <button type="button" data-v="0">Sans</button><button type="button" data-v="20">20 s</button><button type="button" data-v="10">10 s · difficile</button></div></div>
+        <button type="button" class="qz-go" id="qz-start">Jouer</button>
+        <p class="qz-rec" id="qz-rec"></p>
+        <p class="qz-tip">Astuce : touches 1 à 4 pour répondre, Entrée pour continuer.</p>
+      </div>
+      <!-- partie -->
+      <div id="qz-game" style="display:none">
+        <div class="qz-hud"><span id="qz-prog"></span><span>Score <b id="quiz-score">0</b></span><span class="qz-combo" id="qz-combo"></span></div>
+        <div class="qz-timer" id="qz-timer"><i id="qz-timer-fill"></i></div>
+        <div class="quiz-stage">
+          <div class="stamp-badge" id="quiz-stamp">CORRECT</div>
+          <div id="quiz-visual-wrap"></div>
+          <div id="quiz-clue-wrap"></div>
+          <div class="quiz-source" id="quiz-source"></div>
+          <div class="quiz-options" id="quiz-options"></div>
+          <div class="qz-help"><button type="button" class="qz-hbtn" id="quiz-unblur-btn">🔍 Réduire le flou <small>−20</small></button><button type="button" class="qz-hbtn" id="qz-fifty">✂️ 50/50 <small>−30</small></button></div>
+          <div class="qz-pts" id="qz-pts"></div>
+          <button class="quiz-next" id="quiz-next">Question suivante →</button>
         </div>
-        <div id="quiz-visual-wrap"></div>
-        <button class="back-btn" id="quiz-unblur-btn" style="display:none; margin:0 auto 20px; display:block;">Réduire le flou</button>
-        <div id="quiz-clue-wrap"></div>
-        <div class="quiz-source" id="quiz-source"></div>
-        <div class="quiz-options" id="quiz-options"></div>
-        <button class="quiz-next" id="quiz-next">Question suivante →</button>
+        <button type="button" class="qz-quit" id="qz-quit">Abandonner la partie</button>
+      </div>
+      <!-- fin -->
+      <div id="qz-end" class="qz-card" style="display:none">
+        <div class="qz-big" id="qz-end-score"></div>
+        <div class="qz-badge" id="qz-end-rec"></div>
+        <div class="qz-stats" id="qz-end-stats"></div>
+        <div class="qz-btns"><button type="button" class="qz-go" id="qz-again">Rejouer</button><button type="button" class="qz-ghost" id="qz-share">Partager mon score</button><button type="button" class="qz-ghost" id="qz-settings">Changer les réglages</button></div>
+        <div class="qz-l" style="margin-top:22px">Récapitulatif</div>
+        <ol class="qz-recap" id="qz-recap"></ol>
       </div>
     </div>
   </section>
@@ -1260,6 +1338,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!done)close
           <button class="chip active" data-kind="all">Tout</button>
           <button class="chip" data-kind="Opening">Openings</button>
           <button class="chip" data-kind="Ending">Endings</button>
+        </div>
+      </div>
+      <div class="imp-field" style="margin-top:16px;">
+        <label>Séries</label>
+        <div class="chips-row" id="bt-pop-chips">
+          <button class="chip active" data-pop="1">Les plus connues</button>
+          <button class="chip" data-pop="0">Tout le catalogue</button>
         </div>
       </div>
       <div class="imp-field" style="margin-top:16px;">
@@ -1305,7 +1390,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!done)close
       <div class="imp-result-banner" id="bt-end-banner"></div>
       <p class="imp-instructions" id="bt-end-detail"></p>
       <button class="form-submit" id="bt-replay" style="max-width:240px; margin:18px auto 0;">Rejouer</button>
+      <div class="qz-badge" id="bt-end-rec"></div>
+      <div class="qz-btns" style="max-width:320px;margin:0 auto"><button class="qz-ghost" id="bt-share" type="button">Partager mon score</button></div>
       <button class="back-btn" id="bt-menu" style="margin:14px auto 0;">Changer les réglages</button>
+      <div class="qz-l" style="margin-top:22px;text-align:left">Récapitulatif</div>
+      <ol class="qz-recap" id="bt-recap" style="text-align:left"></ol>
     </div>
   </section>
 
@@ -2299,7 +2388,7 @@ function switchView(view){
   setTimeout(()=>{
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
     document.getElementById('view-'+view).classList.add('active');
-    if(view==='quiz' && !currentQuiz) nextQuizQuestion();
+    if(view==='quiz') qzEnter();
     hideLoadingBar();
   }, 110);
 }
@@ -2609,127 +2698,194 @@ function renderComments(){
 }
 
 // ============== QUIZ ==============
-document.querySelectorAll('.qmode').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    document.querySelectorAll('.qmode').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    quizMode = btn.dataset.mode;
-    nextQuizQuestion();
+// Parties de 10/20 questions ou survie, chrono, combo, jokers, récap et record.
+const QZ = { set: { mode:'mix', pool:'pop', len:'10', timer:'20' }, g: null, tmr: null };
+try{ const s = JSON.parse(localStorage.getItem('mx_qz_set')||'null'); if(s) Object.assign(QZ.set, s); }catch(e){}
+function qzSave(){ try{ localStorage.setItem('mx_qz_set', JSON.stringify(QZ.set)); }catch(e){} }
+function qzBest(){ let b = 0; try{ b = +localStorage.getItem('mx_qz_best') || 0; }catch(e){} if(currentUser && (currentUser.bestScore||0) > b) b = currentUser.bestScore; return b; }
+function qzShow(id){ ['qz-setup','qz-game','qz-end'].forEach(x=>{ const e = document.getElementById(x); if(e) e.style.display = x===id ? 'block' : 'none'; }); }
+function qzPaintSetup(){
+  document.querySelectorAll('#qz-setup .qz-seg').forEach(seg=>{
+    const k = seg.dataset.k; seg.querySelectorAll('button').forEach(b=> b.classList.toggle('on', b.dataset.v === String(QZ.set[k])));
   });
-});
-document.getElementById('quiz-next').addEventListener('click', nextQuizQuestion);
-document.getElementById('quiz-unblur-btn').addEventListener('click', ()=>{
-  const el = document.getElementById('quiz-blur-el');
-  if(!el || quizBlurLevel >= 3) return;
-  quizBlurLevel++;
-  el.classList.remove('blur-lvl-1','blur-lvl-2','blur-lvl-3');
-  el.classList.add(`blur-lvl-${quizBlurLevel}`);
-  const remaining = 3 - quizBlurLevel;
-  const btn = document.getElementById('quiz-unblur-btn');
-  if(remaining <= 0){ btn.disabled = true; btn.textContent = 'Flou minimum atteint'; }
-  else btn.textContent = `Réduire le flou (${remaining} restant${remaining>1?'s':''})`;
-});
+  const r = qzBest(); document.getElementById('qz-rec').textContent = r ? '🏆 Ton record : ' + r + ' points' : '';
+}
+document.querySelectorAll('#qz-setup .qz-seg').forEach(seg=> seg.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return; QZ.set[seg.dataset.k] = b.dataset.v; qzSave(); qzPaintSetup();
+}));
+function qzEnter(){ if(!QZ.g){ qzPaintSetup(); qzShow('qz-setup'); } currentQuiz = currentQuiz || {}; }
+function nextQuizQuestion(){ if(QZ.g) qzNext(); else qzEnter(); }
 
 function allCharacters(){
   const list = [];
-  ANIME.forEach(a=> a.characters.forEach(c=> list.push({...c, anime:a.title, animeImage:a.image})));
+  ANIME.forEach((a,i)=> (a.characters||[]).forEach((c,ci)=> list.push({...c, anime:a.title, animeId:a.id, animeImage:a.image, genres:a.genres||[], pop:i<150, ci})));
   return list;
 }
-function nextQuizQuestion(){
-  let mode = quizMode;
-  if(mode==='mix') mode = Math.random() < 0.5 ? 'silhouette' : 'clue';
-
-  const pool = allCharacters();
-  const answer = pool[Math.floor(Math.random()*pool.length)];
-
-  // Mauvaises réponses : on les prend d'abord dans la MÊME série pour que l'indice
-  // (le titre de l'animé) ne suffise pas à deviner. Mode visuel : 2 de la même série
-  // max, car sans portrait dédié l'image de couverture partagée prêterait à confusion.
-  const shuf = arr => arr.slice().sort(()=>Math.random()-0.5);
-  const seen = new Set([answer.name]);
-  const uniq = arr => arr.filter(c=> !seen.has(c.name) && seen.add(c.name));
-  let sameSeries = shuf(pool.filter(c=> c.anime===answer.anime && c.name!==answer.name));
-  let others = shuf(pool.filter(c=> c.anime!==answer.anime && c.name!==answer.name));
-  let wrongs;
-  if(mode==='silhouette' && !answer.image){
-    wrongs = uniq(others).slice(0,3);
+const qzShuf = arr => arr.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function qzStart(){
+  const all = allCharacters().filter(c=> QZ.set.pool==='all' || c.pop);
+  QZ.g = { pool: all, used: new Set(), n: 0, total: QZ.set.len==='survie' ? Infinity : +QZ.set.len, lives: QZ.set.len==='survie' ? 3 : 0,
+    score: 0, ok: 0, combo: 0, bestCombo: 0, recap: [], fifty: 1, cur: null, answered: false };
+  quizScore = 0; quizRound = 1;
+  document.getElementById('quiz-score').textContent = '0';
+  qzShow('qz-game'); qzNext();
+}
+function qzPickMode(){ const m = QZ.set.mode; if(m !== 'mix') return m; const r = Math.random(); return r < 0.4 ? 'visual' : r < 0.75 ? 'clue' : 'series'; }
+function qzNext(){
+  const g = QZ.g; if(!g) return;
+  if(g.n >= g.total || (g.lives === 0 && QZ.set.len === 'survie' && g.n > 0)) return qzEnd();
+  clearInterval(QZ.tmr);
+  let mode = qzPickMode();
+  const usable = c => !g.used.has(c.anime+'|'+c.name) && (mode==='clue' ? (c.desc||'').length > 25 : mode==='series' ? !!c.image : true);
+  let cands = g.pool.filter(usable);
+  if(cands.length < 4){ mode = 'visual'; cands = g.pool.filter(c=> !g.used.has(c.anime+'|'+c.name)); }
+  if(cands.length < 1){ return qzEnd(); }
+  const answer = cands[Math.floor(Math.random()*cands.length)];
+  g.used.add(answer.anime+'|'+answer.name);
+  let options;
+  if(mode === 'series'){
+    // 4 séries : on choisit des séries du même genre pour que ce soit moins évident
+    const same = qzShuf([...new Set(g.pool.filter(c=> c.anime!==answer.anime && c.genres.some(x=> answer.genres.includes(x))).map(c=>c.anime))]);
+    const other = qzShuf([...new Set(g.pool.filter(c=> c.anime!==answer.anime).map(c=>c.anime))]);
+    const wrong = [...new Set(same.slice(0,3).concat(other))].slice(0,3);
+    options = qzShuf([answer.anime, ...wrong]).map(t=>({ name:t }));
   } else {
-    const maxSame = mode==='silhouette' ? 2 : 3;
-    wrongs = uniq(sameSeries).slice(0, maxSame);
+    const seen = new Set([answer.name]);
+    const uniq = arr => arr.filter(c=> !seen.has(c.name) && seen.add(c.name));
+    const sameSeries = qzShuf(g.pool.filter(c=> c.anime===answer.anime && c.name!==answer.name));
+    const others = qzShuf(g.pool.filter(c=> c.anime!==answer.anime && c.genres.some(x=> answer.genres.includes(x))));
+    let wrongs = mode==='visual' && !answer.image ? uniq(others).slice(0,3) : uniq(sameSeries).slice(0, mode==='visual' ? 2 : 3);
     wrongs = wrongs.concat(uniq(others).slice(0, 3 - wrongs.length));
+    if(wrongs.length < 3) wrongs = wrongs.concat(uniq(qzShuf(g.pool)).slice(0, 3 - wrongs.length));
+    options = qzShuf([answer, ...wrongs]);
   }
-  if(wrongs.length < 3){ wrongs = wrongs.concat(shuf(pool.filter(c=>c.name!==answer.name && !wrongs.includes(c))).slice(0, 3 - wrongs.length)); }
-  const options = [answer, ...wrongs].sort(()=>Math.random()-0.5);
-  currentQuiz = {answer, options, mode};
+  g.cur = { answer, options, mode, t0: Date.now(), blur: 0, fiftyUsed: false, cost: 0 };
+  g.answered = false; g.n++;
+  currentQuiz = g.cur; quizRound = g.n;
 
   document.getElementById('quiz-stamp').classList.remove('show');
   document.getElementById('quiz-next').classList.remove('show');
-  document.getElementById('quiz-round').textContent = quizRound;
-
-  const visualWrap = document.getElementById('quiz-visual-wrap');
-  const clueWrap = document.getElementById('quiz-clue-wrap');
-  const sourceEl = document.getElementById('quiz-source');
-
-  if(mode==='silhouette'){
-    const portrait = answer.image; // portrait dédié au perso, si dispo
-    const fallback = answer.animeImage; // couverture de la série, floutée
-    if(portrait){
-      // portrait flouté, qu'on peut déflouter en 3 étapes
-      visualWrap.innerHTML = `<div class="quiz-visual"><div class="quiz-blur-inner" id="quiz-blur-el" style="background-image:url('${portrait}'); background-position:center 20%;"></div></div>`;
-      quizBlurLevel = 0;
-      document.getElementById('quiz-unblur-btn').style.display = 'block';
-      document.getElementById('quiz-unblur-btn').disabled = false;
-      document.getElementById('quiz-unblur-btn').textContent = 'Réduire le flou (3 restants)';
-    } else if(fallback){
-      visualWrap.innerHTML = `<div class="quiz-visual"><div class="quiz-blur-inner" id="quiz-blur-el" style="background-image:url('${fallback}')"></div></div>`;
-      quizBlurLevel = 0;
-      document.getElementById('quiz-unblur-btn').style.display = 'block';
-      document.getElementById('quiz-unblur-btn').disabled = false;
-      document.getElementById('quiz-unblur-btn').textContent = 'Réduire le flou (3 restants)';
-    } else {
-      visualWrap.innerHTML = `<div class="quiz-visual"><div class="silhouette-shape"></div></div>`;
-      document.getElementById('quiz-unblur-btn').style.display = 'none';
-    }
-    clueWrap.innerHTML = '';
+  document.getElementById('qz-pts').textContent = '';
+  document.getElementById('qz-prog').innerHTML = QZ.set.len==='survie' ? 'Question ' + g.n + ' · ' + '❤️'.repeat(g.lives) + '<span style="opacity:.25">' + '❤️'.repeat(3-g.lives) + '</span>' : 'Question ' + g.n + ' / ' + g.total;
+  qzCombo();
+  const visualWrap = document.getElementById('quiz-visual-wrap'), clueWrap = document.getElementById('quiz-clue-wrap'), src = document.getElementById('quiz-source');
+  const ub = document.getElementById('quiz-unblur-btn');
+  visualWrap.innerHTML = ''; clueWrap.innerHTML = '';
+  if(mode === 'visual'){
+    const img = answer.image || answer.animeImage;
+    visualWrap.innerHTML = img ? `<div class="quiz-visual"><div class="quiz-blur-inner" id="quiz-blur-el" style="background-image:url('${escHtml(img)}'); background-position:center 20%;"></div></div>` : `<div class="quiz-visual"><div class="silhouette-shape"></div></div>`;
+    ub.style.display = img ? '' : 'none'; ub.disabled = false;
+    src.textContent = 'Personnage de : ' + answer.anime;
+    qzQuestion('Qui est ce personnage ?');
+  } else if(mode === 'clue'){
+    ub.style.display = 'none';
+    clueWrap.innerHTML = `<div class="quiz-clue">${escHtml(answer.desc)}</div>`;
+    src.textContent = 'Personnage de : ' + answer.anime;
+    qzQuestion('Qui est-ce ?');
   } else {
-    visualWrap.innerHTML = '';
-    document.getElementById('quiz-unblur-btn').style.display = 'none';
-    clueWrap.innerHTML = `<div class="quiz-clue">${answer.desc}</div>`;
+    ub.style.display = 'none';
+    visualWrap.innerHTML = `<div class="quiz-visual qz-clear" style="background-image:url('${escHtml(answer.image)}')"></div>`;
+    src.textContent = answer.name + (answer.role ? ' · ' + answer.role : '');
+    qzQuestion('De quelle série vient ce personnage ?');
   }
-  sourceEl.textContent = 'Personnage de : ' + answer.anime;
-
-  const optWrap = document.getElementById('quiz-options');
-  optWrap.innerHTML = '';
-  options.forEach(opt=>{
-    const b = document.createElement('button');
-    b.className = 'quiz-opt';
-    b.textContent = opt.name;
+  const fb = document.getElementById('qz-fifty'); fb.style.display = g.fifty > 0 ? '' : 'none'; fb.disabled = false;
+  const optWrap = document.getElementById('quiz-options'); optWrap.innerHTML = '';
+  options.forEach((opt,i)=>{
+    const b = document.createElement('button'); b.className = 'quiz-opt'; b.type = 'button';
+    b.innerHTML = '<kbd>' + (i+1) + '</kbd>' + escHtml(opt.name); b.dataset.name = opt.name;
     b.addEventListener('click', ()=> selectAnswer(opt, b));
     optWrap.appendChild(b);
   });
-}
-function selectAnswer(opt, btnEl){
-  const correct = opt.name === currentQuiz.answer.name;
-  window.mxEvt && window.mxEvt('quiz', {ok: correct});
-  document.querySelectorAll('.quiz-opt').forEach(b=>{
-    b.disabled = true;
-    if(b.textContent === currentQuiz.answer.name) b.classList.add('correct');
-  });
-  if(!correct) btnEl.classList.add('wrong');
-  const stamp = document.getElementById('quiz-stamp');
-  stamp.textContent = correct ? 'CORRECT' : 'RATÉ';
-  stamp.classList.add('show');
-  const blurEl = document.getElementById('quiz-blur-el');
-  if(blurEl){ blurEl.classList.add('revealed'); document.getElementById('quiz-unblur-btn').style.display = 'none'; }
-  if(correct) quizScore++;
-  quizRound++;
-  document.getElementById('quiz-score').textContent = quizScore;
-  document.getElementById('quiz-next').classList.add('show');
-  if(currentUser && quizScore > (currentUser.bestScore || 0)){
-    currentUser.bestScore = quizScore;
-    savePersistentData();
+  // chrono
+  const tl = +QZ.set.timer, bar = document.getElementById('qz-timer'), fill = document.getElementById('qz-timer-fill');
+  bar.style.visibility = tl ? 'visible' : 'hidden'; fill.style.width = '100%'; fill.classList.remove('low');
+  if(tl){
+    QZ.tmr = setInterval(()=>{
+      const left = tl - (Date.now() - g.cur.t0)/1000;
+      fill.style.width = Math.max(0, left/tl*100) + '%'; fill.classList.toggle('low', left < tl*0.3);
+      if(left <= 0){ clearInterval(QZ.tmr); selectAnswer(null, null); }
+    }, 100);
   }
 }
+function qzQuestion(t){ let q = document.getElementById('qz-q'); if(!q){ q = document.createElement('div'); q.id = 'qz-q'; q.className = 'qz-q'; const st = document.querySelector('#qz-game .quiz-stage'); st.insertBefore(q, document.getElementById('quiz-visual-wrap')); } q.textContent = t; }
+function qzMult(c){ return c >= 5 ? 2 : c >= 3 ? 1.5 : 1; }
+function qzCombo(){ const g = QZ.g, el = document.getElementById('qz-combo'); if(!g) return; const m = qzMult(g.combo); el.textContent = g.combo >= 2 ? '🔥 ' + g.combo + (m > 1 ? ' · x' + m : '') : ''; el.classList.toggle('hot', m > 1); }
+document.getElementById('quiz-unblur-btn').addEventListener('click', ()=>{
+  const g = QZ.g; const el = document.getElementById('quiz-blur-el');
+  if(!g || g.answered || !el || g.cur.blur >= 3) return;
+  g.cur.blur++; g.cur.cost += 20;
+  el.classList.remove('blur-lvl-1','blur-lvl-2','blur-lvl-3'); el.classList.add('blur-lvl-' + g.cur.blur);
+  if(g.cur.blur >= 3) document.getElementById('quiz-unblur-btn').disabled = true;
+});
+document.getElementById('qz-fifty').addEventListener('click', ()=>{
+  const g = QZ.g; if(!g || g.answered || g.fifty < 1 || g.cur.fiftyUsed) return;
+  g.fifty--; g.cur.fiftyUsed = true; g.cur.cost += 30;
+  const ans = g.cur.mode === 'series' ? g.cur.answer.anime : g.cur.answer.name;
+  qzShuf([...document.querySelectorAll('#quiz-options .quiz-opt')].filter(b=> b.dataset.name !== ans)).slice(0,2).forEach(b=>{ b.disabled = true; b.classList.add('qz-off'); });
+  document.getElementById('qz-fifty').disabled = true;
+});
+function selectAnswer(opt, btnEl){
+  const g = QZ.g; if(!g || g.answered) return;
+  g.answered = true; clearInterval(QZ.tmr);
+  const cur = g.cur, ans = cur.mode === 'series' ? cur.answer.anime : cur.answer.name;
+  const correct = !!opt && opt.name === ans;
+  window.mxEvt && window.mxEvt('quiz', {ok: correct});
+  document.querySelectorAll('#quiz-options .quiz-opt').forEach(b=>{ b.disabled = true; if(b.dataset.name === ans) b.classList.add('correct'); });
+  if(!correct && btnEl) btnEl.classList.add('wrong');
+  let pts = 0;
+  if(correct){
+    g.combo++; g.bestCombo = Math.max(g.bestCombo, g.combo); g.ok++;
+    const tl = +QZ.set.timer, left = tl ? Math.max(0, tl - (Date.now()-cur.t0)/1000) : 0;
+    pts = Math.max(30, Math.round((100 + (tl ? 50*left/tl : 0) - cur.cost) * qzMult(g.combo)));
+  } else {
+    g.combo = 0; if(g.lives > 0) g.lives--;
+    try{ navigator.vibrate && navigator.vibrate(120); }catch(e){}
+  }
+  g.score += pts; quizScore = g.score;
+  g.recap.push({ ok: correct, name: cur.answer.name, anime: cur.answer.anime, animeId: cur.answer.animeId, mode: cur.mode, timeout: !opt });
+  const stamp = document.getElementById('quiz-stamp'); stamp.textContent = correct ? 'CORRECT' : (opt ? 'RATÉ' : 'TEMPS ÉCOULÉ'); stamp.classList.add('show');
+  document.getElementById('qz-pts').textContent = correct ? '+' + pts + ' pts' + (qzMult(g.combo) > 1 ? ' (combo x' + qzMult(g.combo) + ')' : '') : (cur.mode==='series' ? 'C’était ' + ans : 'C’était ' + ans + ' (' + cur.answer.anime + ')');
+  const blurEl = document.getElementById('quiz-blur-el'); if(blurEl) blurEl.classList.add('revealed');
+  document.getElementById('quiz-unblur-btn').style.display = 'none'; document.getElementById('qz-fifty').style.display = 'none';
+  document.getElementById('quiz-score').textContent = g.score;
+  qzCombo();
+  const last = g.n >= g.total || (QZ.set.len === 'survie' && g.lives === 0);
+  const nx = document.getElementById('quiz-next'); nx.textContent = last ? 'Voir le résultat →' : 'Question suivante →'; nx.classList.add('show');
+  if(QZ.set.len === 'survie') document.getElementById('qz-prog').innerHTML = 'Question ' + g.n + ' · ' + '❤️'.repeat(g.lives) + '<span style="opacity:.25">' + '❤️'.repeat(3-g.lives) + '</span>';
+}
+document.getElementById('quiz-next').addEventListener('click', ()=> qzNext());
+function qzEnd(){
+  const g = QZ.g; if(!g) return; clearInterval(QZ.tmr);
+  const best = qzBest(), rec = g.score > best && g.score > 0;
+  if(rec){ try{ localStorage.setItem('mx_qz_best', g.score); }catch(e){} if(currentUser){ currentUser.bestScore = g.score; savePersistentData(); } }
+  const n = g.recap.length;
+  document.getElementById('qz-end-score').textContent = g.score + ' points';
+  document.getElementById('qz-end-rec').textContent = rec ? '🏆 Nouveau record !' : (best ? 'Record : ' + best + ' points' : '');
+  document.getElementById('qz-end-rec').classList.toggle('on', rec);
+  const pct = n ? g.ok/n : 0;
+  const verdict = pct >= .9 ? 'Encyclopédie vivante 👑' : pct >= .7 ? 'Très solide !' : pct >= .4 ? 'Pas mal du tout.' : 'Il va falloir regarder plus d’animés 😄';
+  document.getElementById('qz-end-stats').innerHTML = '<div><b>' + g.ok + '/' + n + '</b>bonnes réponses</div><div><b>' + g.bestCombo + '</b>meilleur combo</div><div><b>' + Math.round(pct*100) + '%</b>' + verdict + '</div>';
+  document.getElementById('qz-recap').innerHTML = g.recap.map((r,i)=> '<li class="' + (r.ok?'ok':'ko') + '"><button type="button" data-id="' + escHtml(r.animeId) + '"><span>' + (r.ok?'✓':'✗') + '</span><b>' + escHtml(r.name) + '</b><small>' + escHtml(r.anime) + '</small></button></li>').join('');
+  QZ.last = g; QZ.g = null; currentQuiz = null;
+  qzShow('qz-end');
+}
+document.getElementById('qz-recap').addEventListener('click', e=>{ const b = e.target.closest('button[data-id]'); if(b) openDetail(b.dataset.id, 'anime'); });
+document.getElementById('qz-start').addEventListener('click', qzStart);
+document.getElementById('qz-again').addEventListener('click', qzStart);
+document.getElementById('qz-settings').addEventListener('click', ()=>{ qzPaintSetup(); qzShow('qz-setup'); });
+document.getElementById('qz-quit').addEventListener('click', ()=>{ clearInterval(QZ.tmr); if(QZ.g && QZ.g.recap.length) qzEnd(); else { QZ.g = null; qzPaintSetup(); qzShow('qz-setup'); } });
+document.getElementById('qz-share').addEventListener('click', async ()=>{
+  const g = QZ.last; if(!g) return;
+  const txt = 'ANIMEDEX — Devine qui est-ce\n' + g.score + ' points · ' + g.ok + '/' + g.recap.length + ' · combo ' + g.bestCombo + '\n' + g.recap.map(r=> r.ok ? '🟩' : '🟥').join('') + '\n' + location.origin + '/';
+  try{ if(navigator.share){ await navigator.share({ text: txt }); return; } }catch(e){ if(e && e.name === 'AbortError') return; }
+  try{ await navigator.clipboard.writeText(txt); const b = document.getElementById('qz-share'); b.textContent = 'Copié ✓'; setTimeout(()=> b.textContent = 'Partager mon score', 1800); }catch(e){}
+});
+document.addEventListener('keydown', e=>{
+  const v = document.getElementById('view-quiz'); if(!v || !v.classList.contains('active') || !QZ.g) return;
+  const tag = (e.target.tagName||'').toLowerCase(); if(tag === 'input' || tag === 'textarea') return;
+  if(/^[1-4]$/.test(e.key) && !QZ.g.answered){ const b = document.querySelectorAll('#quiz-options .quiz-opt')[+e.key-1]; if(b && !b.disabled) b.click(); }
+  else if(e.key === 'Enter' && QZ.g.answered){ e.preventDefault(); qzNext(); }
+});
 
 // ============== AUTH ==============
 const modalOverlay = document.getElementById('modal-overlay');
@@ -2924,6 +3080,10 @@ function renderAuthArea(){
 bindOpenAuth();
 
 // ============== IMPOSTER / UNDERCOVER ==============
+function gameNames(){ try{ return JSON.parse(localStorage.getItem('mx_game_names')||'[]') || []; }catch(e){ return []; } }
+function saveGameNames(list){ try{ localStorage.setItem('mx_game_names', JSON.stringify(list.slice(0,12))); }catch(e){} }
+function readNames(sel){ const inputs = Array.from(document.querySelectorAll(sel)); const typed = inputs.map(i=> i.value.trim().slice(0,20)); const keep = gameNames(); typed.forEach((v,i)=>{ if(v) keep[i] = v; }); saveGameNames(keep); return typed.map((v,i)=> v || `Joueur ${i+1}`); }
+const gEsc = t => String(t==null?'':t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IMPOSTER_PAIRS = {
   personnages: [
     ['Naruto Uzumaki','Sasuke Uchiha'], ['Monkey D. Luffy','Portgas D. Ace'], ['Son Goku','Vegeta'],
@@ -2958,7 +3118,7 @@ function impRenderNameInputs(){
   for(let i=0;i<imp.playersCount;i++){
     const input = document.createElement('input');
     input.type = 'text';
-    input.placeholder = `Joueur ${i+1}`;
+    input.placeholder = `Joueur ${i+1}`; input.value = (gameNames()[i] || ''); input.maxLength = 20;
     input.dataset.idx = i;
     wrap.appendChild(input);
   }
@@ -2996,13 +3156,31 @@ document.querySelectorAll('#imp-category-chips .chip').forEach(chip=>{
 impUpdateSetupUI();
 
 function shuffle(arr){ return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]); }
+// Paires de mots : les paires choisies à la main + des paires générées à partir du catalogue
+// (deux personnages principaux d'une même série, ou deux séries très proches), sans répétition.
+const impUsed = new Set();
+function impPickPair(cat){
+  let cands = IMPOSTER_PAIRS[cat].slice();
+  try{
+    const top = ANIME.slice(0,150);
+    if(cat === 'personnages'){
+      top.forEach(a=>{ const m = (a.characters||[]).filter(c=> /principal/i.test(c.role||'') && c.name.length < 28); if(m.length >= 2) cands.push([m[0].name, m[1].name]); });
+    } else {
+      for(let k=0;k<40;k++){ const a = top[Math.floor(Math.random()*top.length)], b = top[Math.floor(Math.random()*top.length)];
+        if(a && b && a.id !== b.id && (a.genres||[]).filter(g=> (b.genres||[]).includes(g)).length >= 2) cands.push([a.title, b.title]); }
+    }
+  }catch(e){}
+  let fresh = cands.filter(p=> !impUsed.has(p[0]+'|'+p[1]));
+  if(!fresh.length){ impUsed.clear(); fresh = cands; }
+  const pair = fresh[Math.floor(Math.random()*fresh.length)];
+  impUsed.add(pair[0]+'|'+pair[1]);
+  return Math.random() < .5 ? pair : [pair[1], pair[0]];
+}
+imp.scores = {};
 
 document.getElementById('imp-start').addEventListener('click', ()=>{
-  const nameInputs = Array.from(document.querySelectorAll('#imp-name-inputs input'));
-  const names = nameInputs.map((inp,i)=> inp.value.trim() || `Joueur ${i+1}`);
-
-  const pairs = IMPOSTER_PAIRS[imp.category];
-  const pair = pairs[Math.floor(Math.random()*pairs.length)];
+  const names = readNames('#imp-name-inputs input');
+  const pair = impPickPair(imp.category);
   const civilWord = pair[0], underWord = pair[1];
 
   let roles = [];
@@ -3028,6 +3206,7 @@ function impShowRevealCard(){
   const p = imp.players[imp.revealIndex];
   document.getElementById('imp-reveal-progress').innerHTML = `Joueur <b>${imp.revealIndex+1}</b> / ${imp.players.length}`;
   document.getElementById('imp-pass-name').textContent = `Passe le téléphone à ${p.name}`;
+  impTalk(false);
   document.getElementById('imp-reveal-btn').style.display = 'inline-block';
   document.getElementById('imp-word-box').style.display = 'none';
   document.getElementById('imp-hide-next').style.display = 'none';
@@ -3039,7 +3218,7 @@ document.getElementById('imp-reveal-btn').addEventListener('click', ()=>{
     box.innerHTML = `<span class="imp-word-hint">Tu es Mr. White</span>Tu n'as pas de mot. Improvise et essaie de te fondre dans la discussion !`;
   } else {
     const hint = p.role === 'undercover' ? 'Ton mot' : 'Ton mot';
-    box.innerHTML = `<span class="imp-word-hint">${hint}</span>${p.word}`;
+    box.innerHTML = `<span class="imp-word-hint">${hint}</span>${gEsc(p.word)}`;
   }
   box.style.display = 'block';
   document.getElementById('imp-reveal-btn').style.display = 'none';
@@ -3051,11 +3230,39 @@ document.getElementById('imp-hide-next').addEventListener('click', ()=>{
     impShowRevealCard();
   } else {
     document.getElementById('imp-reveal').style.display = 'none';
-    document.getElementById('imp-vote').style.display = 'block';
-    document.getElementById('imp-elim-reveal').style.display = 'none';
-    impRenderVoteList();
+    impTalk(true);
   }
 });
+// Phase de discussion : ordre de parole + minuteur optionnel, puis vote
+let impTalkTimer = null;
+function impTalk(on){
+  let box = document.getElementById('imp-talk');
+  if(!box){
+    box = document.createElement('div'); box.id = 'imp-talk'; box.className = 'quiz-wrap'; box.style.cssText = 'max-width:560px; display:none;';
+    box.innerHTML = '<div class="g-card"><div class="qz-l">Tour de parole</div><p class="g-sub">Chacun décrit son mot en une phrase, sans le dire, dans cet ordre :</p><ol class="g-order" id="imp-talk-order"></ol>' +
+      '<div class="qz-l" style="margin-top:18px">Minuteur de discussion</div><div class="qz-seg" id="imp-talk-tm"><button type="button" data-s="60">1 min</button><button type="button" data-s="120">2 min</button><button type="button" data-s="180">3 min</button></div>' +
+      '<div class="g-clock" id="imp-talk-clock"></div><button type="button" class="qz-go" id="imp-talk-vote" style="margin-top:16px">Passer au vote</button></div>';
+    const v = document.getElementById('imp-vote'); v.parentNode.insertBefore(box, v);
+    box.querySelector('#imp-talk-tm').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return;
+      box.querySelectorAll('#imp-talk-tm button').forEach(x=> x.classList.toggle('on', x===b));
+      clearInterval(impTalkTimer); const end = Date.now() + (+b.dataset.s)*1000, clk = document.getElementById('imp-talk-clock');
+      const tick = ()=>{ const left = Math.max(0, Math.round((end-Date.now())/1000)); clk.textContent = Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); clk.classList.toggle('low', left <= 10);
+        if(left <= 0){ clearInterval(impTalkTimer); clk.textContent = '⏰ Temps écoulé : votez !'; try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){} } };
+      tick(); impTalkTimer = setInterval(tick, 250); });
+    box.querySelector('#imp-talk-vote').addEventListener('click', ()=>{ clearInterval(impTalkTimer); impTalk(false);
+      document.getElementById('imp-vote').style.display = 'block'; document.getElementById('imp-elim-reveal').style.display = 'none'; impRenderVoteList(); });
+  }
+  clearInterval(impTalkTimer);
+  box.style.display = on ? 'block' : 'none';
+  if(!on) return;
+  // on évite que Mr. White commence (il n'a pas de mot)
+  let alive = imp.players.filter(p=>p.alive), start;
+  do{ start = Math.floor(Math.random()*alive.length); }while(alive.length > 1 && alive[start].role === 'white' && Math.random() < .95);
+  const order = alive.slice(start).concat(alive.slice(0,start));
+  document.getElementById('imp-talk-order').innerHTML = order.map(p=> '<li>'+gEsc(p.name)+'</li>').join('');
+  document.getElementById('imp-talk-clock').textContent = '';
+  box.querySelectorAll('#imp-talk-tm button').forEach(x=> x.classList.remove('on'));
+}
 
 function impRenderVoteList(){
   const list = document.getElementById('imp-players-list');
@@ -3063,7 +3270,7 @@ function impRenderVoteList(){
   imp.players.filter(p=>p.alive).forEach(p=>{
     const row = document.createElement('div');
     row.className = 'imp-player-row';
-    row.innerHTML = `<span>${p.name}</span><button>Éliminer</button>`;
+    row.innerHTML = `<span>${gEsc(p.name)}</span><button>Éliminer</button>`;
     row.querySelector('button').addEventListener('click', ()=> impEliminate(p));
     list.appendChild(row);
   });
@@ -3076,13 +3283,16 @@ function impEliminate(player){
   const roleLabel = player.role === 'civil' ? 'Civil' : player.role === 'undercover' ? 'Undercover' : 'Mr. White';
   const reveal = document.getElementById('imp-elim-reveal');
   reveal.style.display = 'block';
-  reveal.innerHTML = `<b>${player.name} était : ${roleLabel}</b>${player.word ? 'Mot : ' + player.word : "N'avait pas de mot"}`;
+  reveal.innerHTML = `<b>${gEsc(player.name)} était : ${roleLabel}</b>${player.word ? 'Mot : ' + gEsc(player.word) : "N'avait pas de mot"}`;
 
   const win = impCheckWin();
   if(win){
     impShowResult(win);
   } else {
-    impRenderVoteList();
+    // nouveau tour de parole avant le vote suivant
+    document.getElementById('imp-vote').style.display = 'none';
+    impTalk(true);
+    const t = document.querySelector('#imp-talk .g-sub'); if(t) t.innerHTML = '<b>' + gEsc(player.name) + ' était ' + roleLabel + '.</b> Nouveau tour de parole :';
   }
 }
 document.getElementById('imp-white-guess-btn').addEventListener('click', ()=>{
@@ -3111,12 +3321,25 @@ function impShowResult(winner){
   const recap = document.getElementById('imp-recap');
   recap.innerHTML = imp.players.map(p=>{
     const roleLabel = p.role === 'civil' ? 'Civil' : p.role === 'undercover' ? 'Undercover' : 'Mr. White';
-    return `<div class="imp-recap-row"><span>${p.name}${p.word ? ' — ' + p.word : ''}</span><span class="role-tag">${roleLabel}</span></div>`;
+    return `<div class="imp-recap-row"><span>${gEsc(p.name)}${p.word ? ' — ' + gEsc(p.word) : ''}</span><span class="role-tag">${roleLabel}</span></div>`;
   }).join('');
+  // points cumulés sur la soirée (mêmes prénoms)
+  imp.players.forEach(p=>{
+    const won = (winner === 'civil' && p.role === 'civil') || (winner === 'infiltres' && p.role === 'undercover') || (winner === 'white' && p.role === 'white');
+    const pts = !won ? 0 : p.role === 'civil' ? 2 : p.role === 'undercover' ? 5 : 6;
+    imp.scores[p.name] = (imp.scores[p.name] || 0) + pts; p.gain = pts;
+  });
+  const board = Object.keys(imp.scores).filter(n=> imp.players.some(p=>p.name===n)).sort((a,b)=> imp.scores[b]-imp.scores[a]);
+  recap.innerHTML += '<div class="qz-l" style="margin-top:20px">Classement de la soirée</div>' + board.map((n,i)=>{ const p = imp.players.find(x=>x.name===n); return `<div class="imp-recap-row"><span>${i+1}. ${gEsc(n)}</span><span class="role-tag">${imp.scores[n]} pts${p && p.gain ? ' (+'+p.gain+')' : ''}</span></div>`; }).join('');
+  let again = document.getElementById('imp-again');
+  if(!again){ again = document.createElement('button'); again.id = 'imp-again'; again.className = 'form-submit'; again.style.cssText = 'max-width:260px; margin:22px auto 0; display:block;'; again.textContent = 'Nouvelle manche (mêmes joueurs)';
+    const rs = document.getElementById('imp-restart'); rs.parentNode.insertBefore(again, rs); rs.textContent = 'Changer les réglages'; rs.classList.add('back-btn'); rs.classList.remove('form-submit');
+    again.addEventListener('click', ()=>{ document.getElementById('imp-result').style.display = 'none'; document.getElementById('imp-setup').style.display = 'block'; document.getElementById('imp-start').click(); }); }
 }
 
 function quitImposterLocal(){
   ['imp-reveal','imp-vote','imp-result'].forEach(id=> document.getElementById(id).style.display = 'none');
+  impTalk(false);
   document.getElementById('imp-setup').style.display = 'block';
 }
 document.getElementById('imp-restart').addEventListener('click', quitImposterLocal);
@@ -3500,7 +3723,7 @@ function aucRenderNameInputs(){
   for(let i=0;i<auc.playersCount;i++){
     const input = document.createElement('input');
     input.type = 'text';
-    input.placeholder = `Joueur ${i+1}`;
+    input.placeholder = `Joueur ${i+1}`; input.value = (gameNames()[i] || ''); input.maxLength = 20;
     input.dataset.idx = i;
     wrap.appendChild(input);
   }
@@ -3585,8 +3808,7 @@ document.getElementById('auc-start').addEventListener('click', ()=>{
   const chars = getSourceCharacters(type, id);
   if(chars.length < 2){ errEl.textContent = 'Il faut au moins 2 personnages dans la série choisie.'; errEl.classList.add('show'); return; }
 
-  const nameInputs = Array.from(document.querySelectorAll('#auc-name-inputs input'));
-  const names = nameInputs.map((inp,i)=> inp.value.trim() || `Joueur ${i+1}`);
+  const names = readNames('#auc-name-inputs input');
   auc.players = names.map(name=> ({ name, budget: auc.budget, roster: [] }));
   auc.sourceType = type; auc.sourceId = id;
   auc.pool = shuffle(chars);
@@ -3663,12 +3885,16 @@ function showAucResult(){
     quality: p.roster.reduce((s,c)=> s + tierOf(c.name, auc.scoreMode), 0)
   }));
   const ranked = scored.slice().sort((a,b)=> b.quality - a.quality || b.budget - a.budget);
+  let again = document.getElementById('auc-again');
+  if(!again){ again = document.createElement('button'); again.id = 'auc-again'; again.className = 'form-submit'; again.style.cssText = 'max-width:260px; margin:22px auto 0; display:block;'; again.textContent = 'Revanche (mêmes réglages)';
+    const rs = document.getElementById('auc-restart'); rs.parentNode.insertBefore(again, rs); rs.textContent = 'Changer les réglages'; rs.classList.add('back-btn'); rs.classList.remove('form-submit');
+    again.addEventListener('click', ()=>{ document.getElementById('auc-result').style.display = 'none'; document.getElementById('auc-setup').style.display = 'block'; document.getElementById('auc-start').click(); }); }
   document.getElementById('auc-result-banner').textContent = `🏆 ${ranked[0].name} remporte la collection avec le plus de ${tierModeLabel(auc.scoreMode).toLowerCase()} ! (${ranked[0].quality} pts)`;
 
   document.getElementById('auc-result-boards').innerHTML = ranked.map((p,i)=>`
     <div class="auc-roster-card">
       <div class="auc-roster-head">
-        <b>${i+1}. ${p.name}</b>
+        <b>${i+1}. ${gEsc(p.name)}</b>
         <span class="imp-word-hint" style="margin:0;">${tierModeLabel(auc.scoreMode)} totale : ${p.quality} · ${p.budget} pts restants</span>
       </div>
       <div class="auc-roster-items">
@@ -3685,6 +3911,17 @@ document.getElementById('auc-restart').addEventListener('click', quitAuction);
 document.getElementById('auc-quit-round-btn').addEventListener('click', quitAuction);
 document.getElementById('auc-quit-reveal-btn').addEventListener('click', quitAuction);
 
+
+// Encadré « Comment jouer ? » sur les jeux
+(function(){
+  const R = {"imposter": "<ol><li>Chaque joueur découvre son mot en secret (on se passe le téléphone).</li><li>La plupart ont le même mot (Civils). Les Undercover ont un mot proche. Mr. White n'a pas de mot.</li><li>Chacun décrit son mot en une phrase, sans le dire, dans l'ordre affiché.</li><li>Votez pour éliminer un joueur. Les Civils gagnent s'ils éliminent tous les infiltrés ; les infiltrés gagnent s'ils sont aussi nombreux que les Civils.</li><li>Si Mr. White est éliminé, il peut tenter de deviner le mot des Civils : s'il trouve, il gagne seul.</li></ol><p>Points de la soirée : Civil gagnant +2, Undercover gagnant +5, Mr. White gagnant +6.</p>", "auction": "<ol><li>Chaque joueur démarre avec le même budget.</li><li>Un personnage de la série choisie est mis aux enchères à chaque manche : enchérissez à voix haute.</li><li>Le meneur indique qui l'a remporté et à quel prix ; le prix est retiré du budget.</li><li>À la fin, la collection la plus forte (puissance ou qualité d'écriture, selon le réglage) gagne. En cas d'égalité, le plus gros budget restant l'emporte.</li></ol><p>Astuce : « Indice mystère » cache le nom du personnage jusqu'à la vente, pour plus de bluff.</p>", "blindtest": "<ol><li>Écoute l'extrait d'opening ou d'ending.</li><li>Choisis le bon animé parmi 4 propositions (touches 1 à 4 au clavier).</li><li>Plus tu réponds vite, plus tu marques. Enchaîne 3 bonnes réponses pour un bonus de série.</li></ol>"};
+  Object.keys(R).forEach(v=>{
+    const hero = document.querySelector('#view-'+v+' .hero'); if(!hero || document.getElementById('rules-'+v)) return;
+    const d = document.createElement('details'); d.className = 'g-rules'; d.id = 'rules-'+v;
+    d.innerHTML = '<summary>Comment jouer ?</summary><div>' + R[v] + '</div>';
+    hero.insertAdjacentElement('afterend', d);
+  });
+})();
 // ============== AUCTION ONLINE (multijoueur, via Firebase) ==============
 document.getElementById('auc-mode-local-btn').addEventListener('click', ()=>{
   document.getElementById('auc-mode-local-btn').classList.add('active');
@@ -3895,7 +4132,7 @@ function renderAucOnlineState(){
     document.getElementById('auc-on-result-boards').innerHTML = ranked.map((p,i)=>`
       <div class="auc-roster-card">
         <div class="auc-roster-head">
-          <b>${i+1}. ${p.name}</b>
+          <b>${i+1}. ${gEsc(p.name)}</b>
           <span class="imp-word-hint" style="margin:0;">${tierModeLabel(room.scoreMode)} totale : ${p.quality} · ${p.budget} pts restants</span>
         </div>
         <div class="auc-roster-items">
@@ -4054,7 +4291,7 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
 (function(){
   const BT_EXTRA = [["Naruto","Opening","Go!!!","FLOW"],["Naruto","Opening","Closer","Joe Inoue"],["Naruto","Opening","Hero's Come Back!!","nobodyknows+"],["Naruto","Opening","Distance","Long Shot Party"],["Naruto","Opening","Sign","FLOW"],["Naruto","Opening","Silhouette","KANA-BOON"],["Naruto","Opening","Blood Circulator","Asian Kung-Fu Generation"],["Naruto","Opening","Diver","NICO Touches the Walls"],["Naruto","Ending","Yellow Moon","Akeboshi"],["Naruto","Ending","Harmonia","Rythem"],["Naruto","Ending","Ding! Dong! Dang!","Natsuko Aso"],["Naruto","Ending","Long Kiss Goodbye","Halcali"],["One Piece","Opening","Brand New World","D-51"],["One Piece","Opening","Bon Voyage!","Bon-Bon Blanco"],["One Piece","Opening","Share the World","TVXQ"],["One Piece","Opening","One Day","The ROOTLESS"],["One Piece","Opening","We Go!","Hiroshi Kitadani"],["One Piece","Opening","Fight Together","Namie Amuro"],["One Piece","Opening","Wake up!","AAA"],["One Piece","Opening","Super Powers","V6"],["One Piece","Opening","Over the Top","Hiroshi Kitadani"],["L'Attaque des Titans","Opening","Jiyuu no Tsubasa","Linked Horizon"],["L'Attaque des Titans","Opening","Shinzou wo Sasageyo!","Linked Horizon"],["L'Attaque des Titans","Opening","Shoukei to Shikabane no Michi","Linked Horizon"],["L'Attaque des Titans","Opening","Red Swan","Yoshiki feat. Hyde"],["L'Attaque des Titans","Opening","My War","Shinsei Kamattechan"],["L'Attaque des Titans","Ending","Great Escape","cinema staff"],["L'Attaque des Titans","Ending","Yuugure no Tori","Shinsei Kamattechan"],["L'Attaque des Titans","Ending","Akuma no Ko","Ai Higuchi"],["My Hero Academia","Opening","Polaris","BLUE ENCOUNT"],["My Hero Academia","Opening","Make my Story","Lenny code fiction"],["My Hero Academia","Ending","Long Hope Philia","Masaki Suda"],["Demon Slayer","Opening","Zankyou Sanka","Aimer"],["Demon Slayer","Opening","Kizuna no Kiseki","MAN WITH A MISSION x milet"],["Demon Slayer","Opening","Shirogane","Keina Suda"],["Demon Slayer","Ending","Asa ga Kuru","Aimer"],["Demon Slayer","Ending","Kamado Tanjirou no Uta","Go Shiina feat. Nami Nakagawa"],["Jujutsu Kaisen","Opening","Ao no Sumika","Tatsuya Kitani"],["Jujutsu Kaisen","Opening","SPECIALZ","King Gnu"],["Jujutsu Kaisen","Ending","Akari","Soushi Sakiyama"],["Jujutsu Kaisen","Ending","Where Our Blue Is","Tatsuya Kitani"],["Chainsaw Man","Ending","Chainsaw Blood","Vaundy"],["Chainsaw Man","Opening","IRIS OUT","Kenshi Yonezu"],["Chainsaw Man","Ending","JANE DOE","Kenshi Yonezu x Hikaru Utada"],["Hunter x Hunter","Ending","Hyori Ittai","Yuzu"],["Fullmetal Alchemist: Brotherhood","Opening","Hologram","NICO Touches the Walls"],["Fullmetal Alchemist: Brotherhood","Opening","Golden Time Lover","Sukima Switch"],["Fullmetal Alchemist: Brotherhood","Opening","Period","Chemistry"],["Fullmetal Alchemist: Brotherhood","Ending","Uso","SID"],["Dragon Ball Z","Opening","Dragon Soul","Takayoshi Tanimoto"],["Bleach","Opening","Ichirin no Hana","HIGH and MIGHTY COLOR"],["Bleach","Opening","Rolling Star","YUI"],["Bleach","Opening","D-tecnoLife","UVERworld"],["Bleach","Opening","Velonica","Aqua Timez"],["Bleach","Ending","Houkiboshi","Younha"],["Bleach","Ending","Alones","Aqua Timez"],["Spy x Family","Ending","Souvenir","BUMP OF CHICKEN"],["Vinland Saga","Opening","Dark Crow","MAN WITH A MISSION"],["Code Geass","Ending","Mosaic Kakera","SunSet Swish"],["Fairy Tail","Opening","Masayume Chasing","BoA"],["Fairy Tail","Opening","Evidence","Daisy x Daisy"],["Fairy Tail","Opening","R.P.G. ~Rockin' Playing Game~","SuG"],["Sword Art Online","Opening","Innocence","Eir Aoi"],["Sword Art Online","Opening","Ignite","Eir Aoi"],["Sword Art Online","Opening","Adamas","LiSA"],["Sword Art Online","Ending","Iris","Eir Aoi"],["Sword Art Online","Ending","Startear","Haruka Tomatsu"],["Haikyu!!","Opening","Fly High!!","BURNOUT SYNDROMES"],["Haikyu!!","Opening","Hikari Are","BURNOUT SYNDROMES"],["Haikyu!!","Opening","Phoenix","BURNOUT SYNDROMES"],["Black Clover","Opening","Black Catcher","Vickeblanka"],["Black Clover","Opening","Black Rover","Vickeblanka"],["Black Clover","Opening","Guess Who Is Back","Kumi Kouda"],["Black Clover","Opening","Gamushara","Miyuna"],["The Promised Neverland","Opening","Identity","MYTH & ROID"],["Re:Zero","Opening","Paradisus-Paradoxum","MYTH & ROID"],["Re:Zero","Opening","Realize","Konomi Suzuki"],["Re:Zero","Ending","Stay Alive","Rie Takahashi"],["Steins;Gate","Ending","Sky Clad no Kansokusha","Kanako Ito"],["Steins;Gate","Opening","Fatima","Kanako Ito"],["Mob Psycho 100","Opening","99","MOB CHOIR"],["Overlord","Opening","Go Cry Go","OxT"],["Overlord","Opening","Hydra","MYTH & ROID"],["Overlord","Opening","Hollow Hunger","OxT"],["Overlord","Ending","Voracity","MYTH & ROID"],["Overlord","Ending","Silent Solitude","MYTH & ROID"],["That Time I Got Reincarnated as a Slime","Opening","Nameless Story","Takuma Terashima"],["That Time I Got Reincarnated as a Slime","Opening","Storyteller","Takuma Terashima"],["Konosuba","Opening","Tomorrow","Machico"],["Konosuba","Ending","Chiisana Boukensha","Sora Amamiya, Rie Takahashi, Ai Kayano"],["The Rising of the Shield Hero","Opening","Faith","MADKID"],["One Punch Man","Opening","Seijaku no Apostle","JAM Project"],["Tokyo Ghoul","Ending","Glassy Sky","Queen Bee"],["Tokyo Ghoul","Opening","Munou","Osterreich"],["Tokyo Ghoul","Opening","Asphyxia","Cö shu Nie"],["Tokyo Ghoul","Opening","Katharsis","TK from Ling tosite sigure"],["Violet Evergarden","Opening","Sincerely","TRUE"],["Violet Evergarden","Ending","Michishirube","Minori Chihara"],["Your Lie in April","Opening","Nanairo Symphony","Coalamode."],["Your Lie in April","Ending","Orange","7!!"],["Toradora","Opening","Silky Heart","Yui Horie"],["Toradora","Ending","Vanilla Salt","Yui Horie"],["Toradora","Ending","Orange","Yui Horie"],["Neon Genesis Evangelion","Ending","Komm, Susser Tod","Arianne"],["Neon Genesis Evangelion","Ending","One Last Kiss","Hikaru Utada"],["Neon Genesis Evangelion","Ending","Sakura Nagashi","Hikaru Utada"],["JoJo's Bizarre Adventure","Opening","Bloody Stream","Coda"],["JoJo's Bizarre Adventure","Opening","Stand Proud","Jin Hashimoto"],["JoJo's Bizarre Adventure","Opening","Great Days","Coda"],["JoJo's Bizarre Adventure","Opening","Fighting Gold","Coda"],["JoJo's Bizarre Adventure","Opening","Uragirimono no Requiem","Daisuke Hasegawa"],["JoJo's Bizarre Adventure","Opening","Crazy Noisy Bizarre Town","JO☆STARS"],["JoJo's Bizarre Adventure","Ending","Roundabout","Yes"],["Erased","Ending","Sore ga Chiisana Hikari no Youna","Sayuri"],["Bocchi the Rock!","Opening","Seishun Complex","Kessoku Band"],["Bocchi the Rock!","Ending","Karakara","Kessoku Band"],["Oshi no Ko","Opening","Mephisto","Ziyoou-vachi"],["Ranking of Kings","Opening","Hadaka no Yuusha","Vaundy"],["Samurai Champloo","Opening","Battlecry","Nujabes feat. Shing02"],["Samurai Champloo","Ending","Shiki no Uta","MINMI"],["Death Parade","Opening","Flyers","BRADIO"],["Spice and Wolf","Opening","Tabi no Tochuu","Natsumi Kiyoura"],["Spice and Wolf","Ending","Rotation","Natsumi Kiyoura"],["Hyouka","Opening","Yasashisa no Riyuu","ChouCho"],["Rascal Does Not Dream of Bunny Girl Senpai","Opening","Kimi no Sei","the peggies"],["Anohana","Opening","Aoi Shiori","Galileo Galilei"],["Angel Beats!","Opening","My Soul, Your Beats!","Lia"],["Angel Beats!","Ending","Brave Song","Aoi Tada"],["Miss Kobayashi's Dragon Maid","Opening","Aozora no Rhapsody","fhana"],["Charlotte","Opening","Bravely You","Lia"],["Beyond The Boundary","Opening","Kyoukai no Kanata","Minori Chihara"],["Ghost in the Shell: Stand Alone Complex","Opening","Rise","Origa"],["Trigun","Opening","H.T.","Tsuneo Imahori"],["Rurouni Kenshin","Opening","Sobakasu","JUDY AND MARY"],["Rurouni Kenshin","Opening","Heart of Sword ~Yoake Mae~","T.M.Revolution"],["Inuyasha","Opening","Change the World","V6"],["Inuyasha","Opening","Grip!","Every Little Thing"],["Inuyasha","Ending","Fukai Mori","Do As Infinity"],["Inuyasha","Ending","Every Heart","BoA"],["Inuyasha","Ending","My Will","Dream"],["Inuyasha","Ending","Dearest","Ayumi Hamasaki"],["Inuyasha","Ending","I Am","Ayumi Hamasaki"],["Inuyasha","Ending","Shinjitsu no Uta","Do As Infinity"],["Yu Yu Hakusho","Opening","Hohoemi no Bakudan","Matsuko Mawatari"],["Elfen Lied","Opening","Lilium","Kumiko Noma"],["Higurashi no Naku Koro ni","Opening","Higurashi no Naku Koro ni","Eiko Shimamiya"],["Higurashi no Naku Koro ni","Ending","Why, or Why not","Rekka Katakiri"],["Fate/Zero","Opening","to the beginning","Kalafina"],["Fate/Zero","Opening","Oath sign","LiSA"],["Psycho-Pass","Opening","Abnormalize","Ling tosite sigure"],["Psycho-Pass","Opening","Out of Control","Nothing's Carved In Stone"],["Psycho-Pass","Ending","Namae no Nai Kaibutsu","EGOIST"],["Psycho-Pass","Ending","All Alone With You","EGOIST"],["Durarara!!","Opening","Uragiri no Yuuyake","Theatre Brook"],["Durarara!!","Opening","Complication","ROOKiEZ is PUNK'D"],["Durarara!!","Ending","Trust Me","Yuya Matsushita"],["No Game No Life","Opening","This Game","Konomi Suzuki"],["Clannad","Opening","Megumeru","Lia"],["Clannad","Opening","Toki wo Kizamu Uta","Lia"],["Clannad","Ending","Dango Daikazoku","Chata"],["K-On!","Opening","Cagayake! GIRLS","Ho-kago Tea Time"],["K-On!","Opening","Go! Go! Maniac","Ho-kago Tea Time"],["K-On!","Opening","Utauyo!! MIRACLE","Ho-kago Tea Time"],["K-On!","Ending","Don't say \"lazy\"","Ho-kago Tea Time"],["K-On!","Ending","Fuwa Fuwa Time","Ho-kago Tea Time"],["Gintama","Opening","Samurai Heart (Some Like It Hot!!)","SPYAIR"],["Sailor Moon","Opening","Moonlight Densetsu","DALI"],["Sailor Moon","Opening","Moon Pride","Momoiro Clover Z"],["Parasyte -the maxim-","Opening","Let Me Hear","Fear, and Loathing in Las Vegas"],["Parasyte -the maxim-","Ending","It's the Right Time","Daichi Miura"],["Naruto","Opening","Newsong","tacica"],["One Piece","Opening","Kokoro no Chizu","BOYSTYLE"],["Fullmetal Alchemist: Brotherhood","Ending","Ray of Light","Shouko Nakagawa"],["Dragon Ball Z","Opening","We Gotta Power","Hironobu Kageyama"],["Vinland Saga","Opening","River","Anonymouz"],["Dragon Ball","Opening","Makafushigi Adventure!","Hiroki Takahashi"],["Dragon Ball","Ending","Romantic Ageru yo","Hiroki Takahashi"],["Dragon Ball Super","Opening","Chozetsu Dynamic!","Kazuya Yoshii"],["Dragon Ball Super","Opening","Genkai Toppa x Survivor","Kiyoshi Hikawa"],["Dragon Ball GT","Opening","Dan Dan Kokoro Hikarete ku","ZARD"],["Pokemon","Opening","Mezase Pokemon Master","Rica Matsumoto"],["Yuri!!! on Ice","Opening","History Maker","Dean Fujioka"],["Yuri!!! on Ice","Ending","You Only Live Once","Wataru Hatano"],["Kill la Kill","Opening","Ambiguous","GARNiDELiA"],["Kill la Kill","Ending","Don't Lose Your Way","Miku Sawai"],["Akame ga Kill!","Opening","Skyreach","Sora Amamiya"],["Akame ga Kill!","Opening","Liar Mask","Rika Mayama"],["Akame ga Kill!","Ending","Konna Sekai, Shiritakunakatta","Miku Sawai"],["Seraph of the End","Opening","X.U.","SawanoHiroyuki[nZk]:Gemie"],["Fire Force","Opening","Inferno","Mrs. GREEN APPLE"],["Tengen Toppa Gurren Lagann","Opening","Sorairo Days","Shoko Nakagawa"],["Digimon Adventure","Opening","Butter-Fly","Kouji Wada"],["Cardcaptor Sakura","Opening","Catch You Catch Me","Gumi"],["Slam Dunk","Opening","Kimi ga Suki da to Sakebitai","BAAD"],["Slam Dunk","Opening","Sekai ga Owaru made wa...","WANDS"],["Initial D","Opening","Deja Vu","Dave Rodgers"],["Initial D","Opening","Running in the 90s","Max Coveri"],["City Hunter","Ending","Get Wild","TM Network"],["Saint Seiya","Opening","Pegasus Fantasy","Make-Up"],["Great Teacher Onizuka","Opening","Driver's High","L'Arc~en~Ciel"],["The Melancholy of Haruhi Suzumiya","Opening","Bouken Desho Desho?","Aya Hirano"],["The Melancholy of Haruhi Suzumiya","Ending","Hare Hare Yukai","Aya Hirano, Minori Chihara, Yuko Goto"],["A Certain Scientific Railgun","Opening","Only My Railgun","fripSide"],["A Certain Scientific Railgun","Opening","Level 5 -judgelight-","fripSide"],["Eureka Seven","Opening","Days","FLOW"],["Darker than Black","Opening","Howling","Abingdon Boys School"],["Soul Eater","Opening","Resonance","T.M.Revolution"],["Soul Eater","Ending","Papermoon","Tommy february6"],["Bungo Stray Dogs","Opening","Trash Candy","GRANRODEO"],["Noragami","Opening","Goya no Machiawase","Hello Sleepwalkers"],["Noragami","Opening","Kyouran Hey Kids!!","THE ORAL CIGARETTES"],["Future Diary","Opening","Kuusou Mesorogiwi","Yousei Teikoku"],["Fate/stay night: Unlimited Blade Works","Opening","Brave Shine","Aimer"],["Kuroko's Basketball","Opening","Can Do","GRANRODEO"],["Free!","Opening","Rage on","OLDCODEX"],["Black Butler","Opening","Shiver","Lm.c"],["D.Gray-man","Opening","Innocent Sorrow","Abingdon Boys School"],["Blue Exorcist","Opening","Core Pride","UVERworld"],["Blue Exorcist","Opening","In My World","ROOKiEZ is PUNK'D"],["Aldnoah.Zero","Opening","aLIEz","SawanoHiroyuki[nZk]:mizuki"],["Kabaneri of the Iron Fortress","Opening","Ninelie","Aimer"],["Guilty Crown","Opening","My Dearest","supercell"],["Guilty Crown","Opening","The Everlasting Guilty Crown","EGOIST"],["My Teen Romantic Comedy SNAFU","Opening","Yukitoki","Nagi Yanagi"],["Another","Opening","Kyomu Densen","Ali Project"],["Date A Live","Opening","Date A Live","Sweet ARMS"],["Eden of the East","Opening","Falling Down","Oasis"],["Black Lagoon","Opening","Red Fraction","Mell"],["Hellsing","Opening","Shine","Mr. Big"],["Berserk","Opening","Tell Me Why","Silver Fins"],["Fullmetal Alchemist","Opening","Melissa","Porno Graffitti"],["Fullmetal Alchemist","Opening","Ready Steady Go","L'Arc~en~Ciel"],["Fullmetal Alchemist","Opening","Undo","Cool Joke"],["Lupin the Third","Opening","Theme from Lupin III","Yuji Ohno"],["Kekkai Sensen","Opening","Hello, world!","BUMP OF CHICKEN"],["Wolf's Rain","Opening","Stray","Maaya Sakamoto"],["Ergo Proxy","Opening","Paranoid Android","Radiohead"],["Welcome to the NHK","Opening","Puzzle","Round Table feat. Nino"],["Dororo","Opening","Kaen","Ziyoou-vachi"],["Re:Creators","Opening","gravityWall","SawanoHiroyuki[nZk]:Tielle"],["Cyberpunk: Edgerunners","Opening","This Fffire","Franz Ferdinand"],["Cyberpunk: Edgerunners","Ending","I Really Want to Stay at Your House","Rosa Walton"],["Mashle","Opening","Bling-Bang-Bang-Born","Creepy Nuts"],["Solo Leveling","Opening","LEveL","SawanoHiroyuki[nZk] feat. TOMORROW X TOGETHER"],["Kaiju No. 8","Opening","Abyss","YUNGBLUD"]]; // [anime, type, title, artist]
   const audio = new Audio(); audio.preload = 'auto';
-  let settings = { kind:'all', clip:15, rounds:10 };
+  let settings = { kind:'all', clip:15, rounds:10, pop:true };
   let st = null;
   const $ = id => document.getElementById(id);
 
@@ -4072,7 +4309,10 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     BT_EXTRA.forEach(x=> add({ anime:x[0], type:x[1], n:0, title:x[2], artist:x[3] }));
     return out;
   }
-  function pool(){ return allSongs().filter(s=> settings.kind==='all' || s.type===settings.kind); }
+  let popSet = null;
+  function popular(){ if(!popSet){ popSet = new Set(ANIME.slice(0,150).map(a=>a.title)); } return popSet; }
+  function pool(){ return allSongs().filter(s=> (settings.kind==='all' || s.type===settings.kind) && (!settings.pop || popular().has(s.anime))); }
+  function genresOf(t){ const a = ANIME.find(x=>x.title===t); return a ? (a.genres||[]) : []; }
   function shuf(a){ return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]); }
 
   function refreshInfo(){
@@ -4133,7 +4373,7 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
       audio.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
       const pr = audio.play(); if(pr && pr.catch) pr.catch(()=>{});
     }catch(e){}
-    st = { queue: shuf(p), idx: 0, round: 0, total: settings.rounds, score: 0, streak: 0, correct: 0, answered: false, t0: 0, cur: null };
+    st = { queue: shuf(p), idx: 0, round: 0, total: settings.rounds, score: 0, streak: 0, best: 0, correct: 0, answered: false, t0: 0, cur: null, recap: [] };
     $('bt-score').textContent = '0'; $('bt-streak').textContent = '0'; $('bt-total').textContent = st.total;
     show('bt-game');
     loadRound();
@@ -4168,13 +4408,17 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     // précharge la suivante
     if(st.queue[st.idx]) resolve(st.queue[st.idx]);
     // 4 propositions d'animés
-    const titles = [...new Set(allSongs().map(s=>s.anime))].filter(t=>t!==song.anime);
-    const opts = shuf([song.anime, ...shuf(titles).slice(0,3)]);
+    // 3 mauvaises réponses, de préférence des séries du même genre (plus dur que du hasard pur)
+    const titles = [...new Set(pool().concat(allSongs()).map(s=>s.anime))].filter(t=>t!==song.anime);
+    const g0 = genresOf(song.anime);
+    const close = shuf(titles.filter(t=> genresOf(t).filter(x=>g0.includes(x)).length >= 2));
+    const wrong = [...new Set(close.slice(0,2).concat(shuf(titles)))].slice(0,3);
+    const opts = shuf([song.anime, ...wrong]);
     $('bt-round').textContent = st.round;
     $('bt-options').innerHTML = '';
-    opts.forEach(t=>{
+    opts.forEach((t,i)=>{
       const b = document.createElement('button');
-      b.className = 'quiz-opt'; b.textContent = t;
+      b.className = 'quiz-opt'; b.textContent = t; b.dataset.k = i+1;
       b.addEventListener('click', ()=> answer(t, b));
       $('bt-options').appendChild(b);
     });
@@ -4219,10 +4463,12 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     let pts = 0;
     if(ok){
       pts = Math.max(40, 100 - Math.round(elapsed * 4));
-      st.streak++; st.correct++;
+      st.streak++; st.correct++; st.best = Math.max(st.best, st.streak);
       if(st.streak >= 3) pts += 10 * (st.streak - 2);
     } else { st.streak = 0; }
     st.score += pts;
+    st.recap.push({ ok, title: song.title, artist: song.artist, anime: song.anime, type: song.n ? song.type+' '+song.n : song.type });
+    if(!ok){ try{ navigator.vibrate && navigator.vibrate(120); }catch(e){} }
     window.mxEvt && window.mxEvt('bt', {ok: ok});
     $('bt-score').textContent = st.score;
     $('bt-streak').textContent = st.streak;
@@ -4245,11 +4491,21 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     const verdict = pct >= .9 ? "Oreille d'otaku légendaire." : pct >= .6 ? 'Solide, tu connais tes classiques.' : pct >= .3 ? 'Pas mal, continue à écouter.' : "Il va falloir regarder plus d'animés !";
     $('bt-end-banner').textContent = `🎧 ${st.score} points`;
     $('bt-end-detail').textContent = `${st.correct} bonnes réponses sur ${st.round}. ${verdict}`;
+    let best = 0; try{ best = +localStorage.getItem('mx_bt_best') || 0; }catch(e){}
+    if(typeof currentUser !== 'undefined' && currentUser && (currentUser.bestBlind||0) > best) best = currentUser.bestBlind;
+    const rec = st.score > best && st.score > 0;
+    if(rec){ try{ localStorage.setItem('mx_bt_best', st.score); }catch(e){} }
+    $('bt-end-rec').textContent = rec ? '🏆 Nouveau record !' : (best ? 'Record : '+best+' points' : '');
+    $('bt-end-rec').classList.toggle('on', rec);
+    $('bt-end-detail').textContent += st.best >= 3 ? ` Meilleure série : ${st.best}.` : '';
+    $('bt-recap').innerHTML = st.recap.map(r=>{ const a = ANIME.find(x=>x.title===r.anime); return `<li class="${r.ok?'ok':'ko'}"><button type="button" ${a?`data-id="${escHtml(a.id)}"`:''}><span>${r.ok?'✓':'✗'}</span><b>${escHtml(r.title)}</b><small>${escHtml(r.type)} · ${escHtml(r.anime)}</small></button></li>`; }).join('');
+    btLast = st;
     if(typeof currentUser !== 'undefined' && currentUser && st.score > (currentUser.bestBlind || 0)){
       currentUser.bestBlind = st.score;
       try{ savePersistentData(); }catch(e){}
     }
   }
+  let btLast = null;
 
   function quit(){ stopAudio(); st = null; show('bt-setup'); refreshInfo(); }
 
@@ -4269,6 +4525,24 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
   $('bt-quit').addEventListener('click', quit);
   $('bt-replay').addEventListener('click', ()=>{ show('bt-game'); start(); });
   $('bt-menu').addEventListener('click', quit);
+  document.querySelectorAll('#bt-pop-chips .chip').forEach(c=> c.addEventListener('click', ()=>{
+    document.querySelectorAll('#bt-pop-chips .chip').forEach(x=>x.classList.remove('active')); c.classList.add('active');
+    settings.pop = c.dataset.pop === '1'; refreshInfo();
+  }));
+  $('bt-recap').addEventListener('click', e=>{ const b = e.target.closest('button[data-id]'); if(b){ stopAudio(); openDetail(b.dataset.id,'anime'); } });
+  $('bt-share').addEventListener('click', async ()=>{
+    if(!btLast) return;
+    const txt = `ANIMEDEX — Blind test anime\n🎧 ${btLast.score} points · ${btLast.correct}/${btLast.round}\n${btLast.recap.map(r=>r.ok?'🟩':'🟥').join('')}\n${location.origin}/`;
+    try{ if(navigator.share){ await navigator.share({ text: txt }); return; } }catch(e){ if(e && e.name==='AbortError') return; }
+    try{ await navigator.clipboard.writeText(txt); $('bt-share').textContent = 'Copié ✓'; setTimeout(()=> $('bt-share').textContent = 'Partager mon score', 1800); }catch(e){}
+  });
+  document.addEventListener('keydown', e=>{
+    const v = $('view-blindtest'); if(!v || !v.classList.contains('active') || !st) return;
+    const tag = (e.target.tagName||'').toLowerCase(); if(tag==='input' || tag==='textarea') return;
+    if(/^[1-4]$/.test(e.key) && !st.answered){ const b = document.querySelector('#bt-options .quiz-opt[data-k="'+e.key+'"]'); if(b && !b.disabled) b.click(); }
+    else if(e.key === 'Enter' && st.answered && $('bt-next').classList.contains('show')){ e.preventDefault(); loadRound(); }
+    else if(e.key === ' '){ e.preventDefault(); $('bt-play').click(); }
+  });
   // quitter la vue = couper le son
   document.querySelectorAll('.nav-btn,.mobile-nav-btn').forEach(b=> b.addEventListener('click', ()=>{ if(b.dataset.view !== 'blindtest' && st){ stopAudio(); } }));
 
