@@ -2735,12 +2735,14 @@ function qzNext(){
   const g = QZ.g; if(!g) return;
   if(g.n >= g.total || (g.lives === 0 && QZ.set.len === 'survie' && g.n > 0)) return qzEnd();
   clearInterval(QZ.tmr);
-  let mode = qzPickMode();
-  const usable = c => !g.used.has(c.anime+'|'+c.name) && (mode==='clue' ? (c.desc||'').length > 25 : mode==='series' ? !!c.image : true);
+  let mode = g.preMode || qzPickMode(); g.preMode = null;
+  const usableFor = md => c => !g.used.has(c.anime+'|'+c.name) && (md==='clue' ? (c.desc||'').length > 25 : md==='series' ? !!c.image : true);
+  const usable = usableFor(mode);
   let cands = g.pool.filter(usable);
   if(cands.length < 4){ mode = 'visual'; cands = g.pool.filter(c=> !g.used.has(c.anime+'|'+c.name)); }
   if(cands.length < 1){ return qzEnd(); }
-  const answer = cands[Math.floor(Math.random()*cands.length)];
+  const answer = (g.preAns && cands.includes(g.preAns)) ? g.preAns : cands[Math.floor(Math.random()*cands.length)];
+  g.preAns = null;
   g.used.add(answer.anime+'|'+answer.name);
   let options;
   if(mode === 'series'){
@@ -2799,12 +2801,22 @@ function qzNext(){
   // chrono
   const tl = +QZ.set.timer, bar = document.getElementById('qz-timer'), fill = document.getElementById('qz-timer-fill');
   bar.style.visibility = tl ? 'visible' : 'hidden'; fill.style.width = '100%'; fill.classList.remove('low');
-  if(tl){
-    QZ.tmr = setInterval(()=>{
-      const left = tl - (Date.now() - g.cur.t0)/1000;
+  // le chrono ne démarre qu'une fois l'image affichée (sinon on perd des secondes sur un réseau lent)
+  const cur = g.cur, img0 = mode === 'clue' ? '' : (mode === 'series' ? answer.image : (answer.image || answer.animeImage));
+  let go = false;
+  const startT = ()=>{ if(go || g.cur !== cur || g.answered) return; go = true; cur.t0 = Date.now();
+    if(tl) QZ.tmr = setInterval(()=>{
+      const left = tl - (Date.now() - cur.t0)/1000;
       fill.style.width = Math.max(0, left/tl*100) + '%'; fill.classList.toggle('low', left < tl*0.3);
       if(left <= 0){ clearInterval(QZ.tmr); selectAnswer(null, null); }
-    }, 100);
+    }, 200);
+  };
+  if(img0){ const im = new Image(); im.onload = im.onerror = startT; im.src = img0; if(im.complete) startT(); setTimeout(startT, 2500); } else startT();
+  // pré-choisit la question suivante et précharge son image
+  if(g.n < g.total){
+    const pm = qzPickMode(), pc = g.pool.filter(usableFor(pm));
+    if(pc.length >= 4){ g.preMode = pm; g.preAns = pc[Math.floor(Math.random()*pc.length)];
+      const pi = pm === 'clue' ? '' : (pm === 'series' ? g.preAns.image : (g.preAns.image || g.preAns.animeImage)); if(pi){ const x = new Image(); x.decoding = 'async'; x.src = pi; } }
   }
 }
 function qzQuestion(t){ let q = document.getElementById('qz-q'); if(!q){ q = document.createElement('div'); q.id = 'qz-q'; q.className = 'qz-q'; const st = document.querySelector('#qz-game .quiz-stage'); st.insertBefore(q, document.getElementById('quiz-visual-wrap')); } q.textContent = t; }
@@ -4299,7 +4311,9 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     const m = str.match(/^(.*?)\s*\((.*)\)\s*$/);
     return { anime, type, n, title: m ? m[1] : str, artist: m ? m[2] : '' };
   }
+  let _songs = null, _songsN = -1;
   function allSongs(){
+    if(_songs && _songsN === ANIME.length) return _songs;
     const out = [], seen = new Set();
     function add(s){ const k = (s.title+'|'+s.anime).toLowerCase(); if(seen.has(k)) return; seen.add(k); out.push(s); }
     ANIME.forEach(a=>{
@@ -4307,12 +4321,21 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
       (a.endings||[]).forEach((s,i)=> add(mk(a.title,'Ending',i+1,s)));
     });
     BT_EXTRA.forEach(x=> add({ anime:x[0], type:x[1], n:0, title:x[2], artist:x[3] }));
+    _songs = out; _songsN = ANIME.length;
     return out;
   }
   let popSet = null;
   function popular(){ if(!popSet){ popSet = new Set(ANIME.slice(0,150).map(a=>a.title)); } return popSet; }
   function pool(){ return allSongs().filter(s=> (settings.kind==='all' || s.type===settings.kind) && (!settings.pop || popular().has(s.anime))); }
-  function genresOf(t){ const a = ANIME.find(x=>x.title===t); return a ? (a.genres||[]) : []; }
+  let _gm = null, _gmN = -1;
+  function genresOf(t){ if(!_gm || _gmN !== ANIME.length){ _gm = new Map(); ANIME.forEach(a=>{ if(!_gm.has(a.title)) _gm.set(a.title, a.genres||[]); }); _gmN = ANIME.length; } return _gm.get(t) || []; }
+  // cache persistant des extraits trouvés (évite de refaire les recherches iTunes à chaque partie)
+  const RC_KEY = 'mx_bt_res3'; let RC = {};
+  try{ RC = JSON.parse(localStorage.getItem(RC_KEY)||'{}') || {}; }catch(e){ RC = {}; }
+  let rcT = null;
+  function rcSave(){ clearTimeout(rcT); rcT = setTimeout(()=>{ try{ const k = Object.keys(RC); if(k.length > 900) k.slice(0, k.length-900).forEach(x=> delete RC[x]); localStorage.setItem(RC_KEY, JSON.stringify(RC)); }catch(e){} }, 800); }
+  const preA = new Audio(); preA.preload = 'auto'; preA.muted = true;
+  function warm(song){ resolve(song).then(r=>{ if(r && r.url && preA.src !== r.url){ try{ preA.src = r.url; preA.load(); }catch(e){} } }); }
   function shuf(a){ return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]); }
 
   function refreshInfo(){
@@ -4327,11 +4350,20 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
   const normS = s => (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
   async function resolve(song){
     if(song._res !== undefined) return song._res;
+    if(song._p) return song._p;
+    const ck = (song.ost ? 'o|' : '') + song.title + '|' + song.artist;
+    const c = RC[ck];
+    if(c && c.u){ song._res = { url: c.u }; return song._res; }
+    if(c && c.f && Date.now() - c.f < 3*864e5){ song._res = null; return null; }
+    song._p = resolveNet(song).then(r=>{ RC[ck] = r ? { u: r.url } : { f: Date.now() }; rcSave(); song._p = null; return r; });
+    return song._p;
+  }
+  async function resolveNet(song){
     const term = song.title + ' ' + song.artist;
     for(const country of ['JP','US']){
       try{
         const ctl = new AbortController();
-        const to = setTimeout(()=>ctl.abort(), 7000);
+        const to = setTimeout(()=>ctl.abort(), 6000);
         const r = await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=8&country='+country+'&term='+encodeURIComponent(term), { signal: ctl.signal });
         clearTimeout(to);
         if(!r.ok) continue;
@@ -4376,6 +4408,7 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     st = { queue: shuf(p), idx: 0, round: 0, total: settings.rounds, score: 0, streak: 0, best: 0, correct: 0, answered: false, t0: 0, cur: null, recap: [] };
     $('bt-score').textContent = '0'; $('bt-streak').textContent = '0'; $('bt-total').textContent = st.total;
     show('bt-game');
+    st.queue.slice(0,3).forEach(x=> resolve(x));
     loadRound();
   }
 
@@ -4405,11 +4438,13 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     }
     st.round++;
     st.cur = song;
-    // précharge la suivante
-    if(st.queue[st.idx]) resolve(st.queue[st.idx]);
+    // précharge les deux suivantes (recherche) et met en cache l'audio de la prochaine
+    if(st.queue[st.idx]) warm(st.queue[st.idx]);
+    if(st.queue[st.idx+1]) resolve(st.queue[st.idx+1]);
     // 4 propositions d'animés
     // 3 mauvaises réponses, de préférence des séries du même genre (plus dur que du hasard pur)
-    const titles = [...new Set(pool().concat(allSongs()).map(s=>s.anime))].filter(t=>t!==song.anime);
+    if(!st.titles) st.titles = [...new Set(allSongs().map(s=>s.anime))];
+    const titles = st.titles.filter(t=>t!==song.anime);
     const g0 = genresOf(song.anime);
     const close = shuf(titles.filter(t=> genresOf(t).filter(x=>g0.includes(x)).length >= 2));
     const wrong = [...new Set(close.slice(0,2).concat(shuf(titles)))].slice(0,3);
