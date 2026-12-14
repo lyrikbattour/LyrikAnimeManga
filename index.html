@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon-v2.png">
 <script>try{var t=localStorage.getItem('mx-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 <link rel="alternate" hreflang="fr" href="https://animedexfr.fr/"><link rel="alternate" hreflang="en" href="https://animedexfr.fr/en"><link rel="alternate" hreflang="x-default" href="https://animedexfr.fr/">
-<script id="mx-lang-boot">(function(){var L=null,ls;try{ls=localStorage;L=ls.getItem("mx_lang")}catch(e){}var q=(location.search.match(/[?&]lang=(fr|en)/)||[])[1];if(q){L=q;try{ls.setItem("mx_lang",q)}catch(e){}}if(/^\/en(\/|$)/.test(location.pathname)){L="en";try{ls.setItem("mx_lang","en")}catch(e){}}else if(L==="en"&&!/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)){location.replace("/en"+location.search+location.hash);L="redir"}window.MX_LANG=L==="en"?"en":"fr";if(MX_LANG==="en"){document.documentElement.lang="en";document.write('<script src="/data/en-ea9c178b5d.js"><\/script>')}})();</script>
+<script id="mx-lang-boot">(function(){var L=null,ls;try{ls=localStorage;L=ls.getItem("mx_lang")}catch(e){}var q=(location.search.match(/[?&]lang=(fr|en)/)||[])[1];if(q){L=q;try{ls.setItem("mx_lang",q)}catch(e){}}if(/^\/en(\/|$)/.test(location.pathname)){L="en";try{ls.setItem("mx_lang","en")}catch(e){}}else if(L==="en"&&!/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)){location.replace("/en"+location.search+location.hash);L="redir"}window.MX_LANG=L==="en"?"en":"fr";if(MX_LANG==="en"){document.documentElement.lang="en";document.write('<script src="/data/en-970f52b1a5.js"><\/script>')}})();</script>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://s4.anilist.co">
@@ -727,6 +727,15 @@ body.mx-intro-done .brand .mark{animation:mxSlam .55s cubic-bezier(.2,1.6,.4,1) 
 .bt-reveal span{font-size:13px; color:var(--ink-soft); display:block; margin-top:3px;}
 .bt-pts{font-family:var(--mono); font-size:12px; letter-spacing:1px; text-transform:uppercase; margin-top:10px; text-align:center;}
 .bt-credit{font-family:var(--mono); font-size:10px; letter-spacing:1px; color:var(--ink-faint); text-align:center; margin-top:26px;}
+.bt-vid{border:2px solid var(--ink); padding:14px 16px; margin:0 0 26px; text-align:left; box-shadow:5px 5px 0 #22d3ee}
+.bt-vid.hl{animation:btvid 1.2s ease 2}
+@keyframes btvid{50%{box-shadow:5px 5px 0 #ff3b8a; transform:translateY(-2px)}}
+.bt-vid-h{display:flex; gap:12px; align-items:center; margin-bottom:12px}
+.bt-vid-ic{font-size:28px}
+.bt-vid-h b{font-family:var(--display); font-size:19px; display:block}
+.bt-vid-h small{display:block; color:var(--ink-soft); font-size:13px; margin-top:3px; line-height:1.4}
+#bt-vid-parts{flex-wrap:wrap}
+#bt-vid-parts .chip.bonus{background:var(--ink); color:var(--bg)}
 .bt-best{margin:16px auto 0; text-align:left; border:2px solid var(--ink); padding:10px 14px; display:none; gap:12px; align-items:center; max-width:420px}
 .bt-best.on{display:flex}
 .bt-best .ic{font-size:26px}
@@ -1337,6 +1346,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!done)close
     </div>
 
     <div class="quiz-wrap" id="bt-setup">
+      <div class="bt-vid" id="bt-vid">
+        <div class="bt-vid-h"><span class="bt-vid-ic">🎬</span><div><b>Le blind test de nos vidéos</b><small>Rejoue les parties vues sur TikTok, Insta et Facebook. La partie 5 n'existe que sur le site.</small></div></div>
+        <div class="chips-row" id="bt-vid-parts"></div>
+      </div>
       <div class="imp-field">
         <label>Quelles musiques ?</label>
         <div class="chips-row" id="bt-kind-chips">
@@ -4396,6 +4409,16 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
   }
   window.mxResolveSong = resolve;
   setTimeout(()=>{ try{ renderBest(); }catch(e){} }, 0);
+  (function(){
+    const m = location.pathname.match(/^\/(?:en\/)?video(?:\/(\d))?\/?$/);
+    if(!m) return;
+    window.addEventListener('load', ()=> setTimeout(()=>{
+      try{ switchView('blindtest'); }catch(e){}
+      const box = $('bt-vid'); if(!box) return;
+      box.scrollIntoView({ block:'center' }); box.classList.add('hl');
+      const n = +m[1]; if(n){ const b = document.querySelector('#bt-vid-parts [data-vp="'+n+'"]'); if(b){ b.classList.add('active'); b.textContent = '▶ ' + b.textContent; } }
+    }, 400));
+  })();
   window.mxExtraSongs = function(animeTitle, type){
     return BT_EXTRA.filter(x=>x[0]===animeTitle && x[1]===type).map(x=> x[3] ? `${x[2]} (${x[3]})` : x[2]);
   };
@@ -4407,6 +4430,60 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     try{ audio.pause(); }catch(e){}
     $('bt-eq').classList.remove('on');
   }
+
+  // ---- Parties des vidéos (réseaux sociaux) : mêmes musiques et mêmes choix que dans la vidéo ----
+  const VID = [
+    { n:1, lv:'Facile', r:[
+      ['Opening','Silhouette','KANA-BOON',['Boruto','Naruto Shippuden','Bleach','Black Clover'],1],
+      ['Opening',"A Cruel Angel's Thesis",'Yoko Takahashi',['Code Geass','Gundam','Neon Genesis Evangelion','Akira'],2],
+      ['Opening','CHA-LA HEAD-CHA-LA','Hironobu Kageyama',['Dragon Ball Z','One Piece','Saint Seiya','Yu Yu Hakusho'],0],
+      ['Opening','Departure!','Masatoshi Ono',['Fairy Tail','Hunter x Hunter','Magi','Yu-Gi-Oh!'],1]]},
+    { n:2, lv:'Moyen', r:[
+      ['Opening','Again','YUI',['Fullmetal Alchemist: Brotherhood','Soul Eater','D.Gray-man','Blue Exorcist'],0],
+      ['Opening','Kaikai Kitan','Eve',['Chainsaw Man','Jujutsu Kaisen','Demon Slayer',"Hell's Paradise"],1],
+      ['Opening','Idol','YOASOBI',['Spy x Family','Oshi no Ko','Bocchi the Rock!','Kaguya-sama'],1],
+      ['OST','Kamado Tanjiro no Uta','Go Shiina',['Demon Slayer','Dororo','Mononoke','Inuyasha'],0]]},
+    { n:3, lv:'Difficile', r:[
+      ['Opening','Peace Sign','Kenshi Yonezu',['My Hero Academia','Mob Psycho 100','One Punch Man','Fire Force'],0],
+      ['Opening','Bling-Bang-Bang-Born','Creepy Nuts',['Black Clover','Mashle','Sakamoto Days','Blue Lock'],1],
+      ['OST',"L's Theme",'Hideki Taniuchi',['Code Geass','Death Note','Monster','Psycho-Pass'],1],
+      ['Opening','Black Catcher','Vickeblanka',['Black Clover','Fairy Tail','Seven Deadly Sins','Magi'],0]]},
+    { n:4, lv:'Expert', r:[
+      ['Opening','Hacking to the Gate','Kanako Ito',['Robotics;Notes','Steins;Gate','Erased','The Future Diary'],1],
+      ['Opening','Sorairo Days','Shoko Nakagawa',['Kill la Kill','Promare','Gurren Lagann','FLCL'],2],
+      ['Opening','Brave Shine','Aimer',['Fate/Zero','Fate/stay night: UBW','Sword Art Online','Kara no Kyoukai'],1],
+      ['Opening','Kyouran Hey Kids!!','THE ORAL CIGARETTES',['Bungo Stray Dogs','Noragami','Blue Exorcist','Durarara!!'],1]]},
+    { n:5, lv:'Bonus', bonus:true, r:[
+      ['Opening','Paradisus-Paradoxum','MYTH & ROID',['Re:Zero','Overlord','Konosuba','No Game No Life'],0],
+      ['Opening','Uragiri no Yuuyake','Theatre Brook',['Bungo Stray Dogs','Durarara!!','Baccano!','Mob Psycho 100'],1],
+      ['Opening','Kyomu Densen','Ali Project',['Higurashi no Naku Koro ni','Another','Shiki','Elfen Lied'],1],
+      ['Opening','Kuusou Mesorogiwi','Yousei Teikoku',['Future Diary','Another','Deadman Wonderland','Btooom!'],0]]}
+  ];
+  function unlockAudio(){
+    try{
+      audio.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+      const pr = audio.play(); if(pr && pr.catch) pr.catch(()=>{});
+    }catch(e){}
+  }
+  function startVideo(n){
+    const v = VID.find(x=>x.n===n); if(!v) return;
+    $('bt-error').classList.remove('show');
+    unlockAudio();
+    const q = v.r.map(x=>({ anime:x[3][x[4]], type:x[0], n:0, title:x[1], artist:x[2], _opts:x[3] }));
+    st = { queue:q, idx:0, round:0, total:q.length, score:0, streak:0, best:0, correct:0, answered:false, t0:0, cur:null, recap:[], video:n };
+    $('bt-score').textContent = '0'; $('bt-streak').textContent = '0'; $('bt-total').textContent = st.total;
+    show('bt-game');
+    q.forEach(x=> resolve(x));
+    window.mxEvt && window.mxEvt('bt_video', { part:n });
+    try{ window.fbLogEvent && window.fbLogEvent('bt_video_start',{ part:n }); }catch(e){}
+    loadRound();
+  }
+  window.mxBtVideo = startVideo;
+  (function(){
+    const box = $('bt-vid-parts'); if(!box) return;
+    box.innerHTML = VID.map(v=>`<button type="button" class="chip${v.bonus?' bonus':''}" data-vp="${v.n}">${v.bonus ? '⭐ Partie 5 · Bonus' : 'Partie '+v.n+' · '+v.lv}</button>`).join('');
+    box.addEventListener('click', e=>{ const b = e.target.closest('[data-vp]'); if(b) startVideo(+b.dataset.vp); });
+  })();
 
   function start(){
     $('bt-error').classList.remove('show');
@@ -4461,7 +4538,7 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     const g0 = genresOf(song.anime);
     const close = shuf(titles.filter(t=> genresOf(t).filter(x=>g0.includes(x)).length >= 2));
     const wrong = [...new Set(close.slice(0,2).concat(shuf(titles)))].slice(0,3);
-    const opts = shuf([song.anime, ...wrong]);
+    const opts = song._opts ? song._opts.slice() : shuf([song.anime, ...wrong]);
     $('bt-round').textContent = st.round;
     $('bt-options').innerHTML = '';
     opts.forEach((t,i)=>{
@@ -4541,15 +4618,17 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     $('bt-end-detail').textContent = `${st.correct} bonnes réponses sur ${st.round}. ${verdict}`;
     let best = 0; try{ best = +localStorage.getItem('mx_bt_best') || 0; }catch(e){}
     if(typeof currentUser !== 'undefined' && currentUser && (currentUser.bestBlind||0) > best) best = currentUser.bestBlind;
-    const rec = st.score > best && st.score > 0;
+    const rec = !st.video && st.score > best && st.score > 0;
     if(rec){ try{ localStorage.setItem('mx_bt_best', st.score); localStorage.setItem('mx_bt_bestd', JSON.stringify({ s:st.score, c:st.correct, r:st.round, k:settings.kind, d:Date.now() })); }catch(e){} }
     st.rec = rec; st.prevBest = best;
-    $('bt-end-rec').textContent = rec ? '🏆 Nouveau record !' : (best ? 'Record : '+best+' points' : '');
+    $('bt-end-rec').textContent = st.video ? (st.video < 5 ? '🎬 Partie '+st.video+' terminée · la partie '+(st.video+1)+' t\'attend !' : '⭐ Partie bonus terminée !') : (rec ? '🏆 Nouveau record !' : (best ? 'Record : '+best+' points' : ''));
+    $('bt-replay').textContent = st.video && st.video < 5 ? 'Partie '+(st.video+1)+' →' : 'Rejouer';
+    if(st.video && st.video < 5) st.next = st.video + 1;
     $('bt-end-rec').classList.toggle('on', rec);
     $('bt-end-detail').textContent += st.best >= 3 ? ` Meilleure série : ${st.best}.` : '';
     $('bt-recap').innerHTML = st.recap.map(r=>{ const a = ANIME.find(x=>x.title===r.anime); return `<li class="${r.ok?'ok':'ko'}"><button type="button" ${a?`data-id="${escHtml(a.id)}"`:''}><span>${r.ok?'✓':'✗'}</span><b>${escHtml(r.title)}</b><small>${escHtml(r.type)} · ${escHtml(r.anime)}</small></button></li>`; }).join('');
     btLast = st;
-    if(typeof currentUser !== 'undefined' && currentUser && st.score > (currentUser.bestBlind || 0)){
+    if(!st.video && typeof currentUser !== 'undefined' && currentUser && st.score > (currentUser.bestBlind || 0)){
       currentUser.bestBlind = st.score;
       try{ savePersistentData(); }catch(e){}
     }
@@ -4572,7 +4651,7 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     el.classList.add('on');
   }
   window.mxBtRenderBest = renderBest;
-  function quit(){ stopAudio(); st = null; show('bt-setup'); refreshInfo(); renderBest(); }
+  function quit(){ stopAudio(); st = null; show('bt-setup'); refreshInfo(); renderBest(); $('bt-replay').textContent = 'Rejouer'; }
 
   document.querySelectorAll('#bt-kind-chips .chip').forEach(c=> c.addEventListener('click', ()=>{
     document.querySelectorAll('#bt-kind-chips .chip').forEach(x=>x.classList.remove('active')); c.classList.add('active');
@@ -4588,7 +4667,7 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
   $('bt-play').addEventListener('click', ()=>{ if(!audio.paused && st && st.answered){ audio.pause(); $('bt-play').textContent = '▶ Reprendre'; } else replay(); });
   $('bt-next').addEventListener('click', loadRound);
   $('bt-quit').addEventListener('click', quit);
-  $('bt-replay').addEventListener('click', ()=>{ show('bt-game'); start(); });
+  $('bt-replay').addEventListener('click', ()=>{ if(btLast && btLast.video){ startVideo(btLast.next || btLast.video); return; } show('bt-game'); start(); });
   $('bt-menu').addEventListener('click', quit);
   document.querySelectorAll('#bt-pop-chips .chip').forEach(c=> c.addEventListener('click', ()=>{
     document.querySelectorAll('#bt-pop-chips .chip').forEach(x=>x.classList.remove('active')); c.classList.add('active');
@@ -4601,14 +4680,14 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     const marks = s.recap.map(r=>r.ok);
     const kind = KIND_L[settings.kind] || 'Tout';
     window.mxShareCard({
-      label: 'Blind test · ' + kind,
+      label: s.video ? 'Blind test vidéo · Partie ' + s.video : 'Blind test · ' + kind,
       big: s.score + ' PTS',
       marks: marks.length ? marks : null,
       eq: true,
       sub: s.correct + '/' + s.round + ' bonnes réponses',
-      line: s.rec ? '🏆 Nouveau record !' : ('🏆 Record : ' + Math.max(b, s.score) + ' pts' + (s.best >= 3 ? ' · série de ' + s.best : '')),
+      line: s.video ? '🎬 Rejoue la vidéo sur le site' : s.rec ? '🏆 Nouveau record !' : ('🏆 Record : ' + Math.max(b, s.score) + ' pts' + (s.best >= 3 ? ' · série de ' + s.best : '')),
       accent: '#22d3ee', file: 'blind-test',
-      text: "J'ai fait " + s.score + ' points au blind test ANIMEDEX (' + s.correct + '/' + s.round + ') ! Tu fais mieux ?'
+      text: s.video ? "J'ai fait " + s.correct + '/' + s.round + ' à la partie ' + s.video + ' du blind test ANIMEDEX ! Tu fais mieux ?' : "J'ai fait " + s.score + ' points au blind test ANIMEDEX (' + s.correct + '/' + s.round + ') ! Tu fais mieux ?'
     }, $('bt-card'));
   });
   $('bt-share').addEventListener('click', async ()=>{
@@ -4677,7 +4756,7 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
   // --- chargement différé des données musique (ost-data.js) ---
   window.__mxCur = null;
   (function(){
-    const sc = document.createElement('script'); sc.src = 'ost-data.js?v=5'; sc.async = true;
+    const sc = document.createElement('script'); sc.src = '/ost-data.js?v=5'; sc.async = true;
     sc.onload = function(){
       try{
         const d = window.MX_DATA || {};
@@ -6054,7 +6133,7 @@ function isHoneypotFilled(inputId){
 
 </script>
 <script>
-(function(){var s=document.createElement('script');s.src='portraits-data.js?v=1';s.async=true;
+(function(){var s=document.createElement('script');s.src='/portraits-data.js?v=1';s.async=true;
 s.onload=function(){try{var k=(typeof currentDetailKey!=='undefined'&&currentDetailKey||'').split(':');if(k.length<2)return;var it=(k[0]==='anime'?ANIME:MANGA).find(function(x){return x.id===k[1]});
 if(it&&window.mxResolveChars){window.mxResolveChars(it).then(function(){window.mxRefreshAvatars&&window.mxRefreshAvatars(it)})}}catch(e){}};document.head.appendChild(s)})();
 </script>

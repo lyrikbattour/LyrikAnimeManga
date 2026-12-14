@@ -15,9 +15,67 @@
       "source": "/en/",
       "destination": "/en",
       "permanent": true
+    },
+    {
+      "source": "/tt",
+      "destination": "/?utm_source=tiktok&utm_medium=social&utm_campaign=bio",
+      "permanent": false
+    },
+    {
+      "source": "/tt/video",
+      "destination": "/video?utm_source=tiktok&utm_medium=social&utm_campaign=video",
+      "permanent": false
+    },
+    {
+      "source": "/ig",
+      "destination": "/?utm_source=instagram&utm_medium=social&utm_campaign=bio",
+      "permanent": false
+    },
+    {
+      "source": "/ig/video",
+      "destination": "/video?utm_source=instagram&utm_medium=social&utm_campaign=video",
+      "permanent": false
+    },
+    {
+      "source": "/fb",
+      "destination": "/?utm_source=facebook&utm_medium=social&utm_campaign=bio",
+      "permanent": false
+    },
+    {
+      "source": "/fb/video",
+      "destination": "/video?utm_source=facebook&utm_medium=social&utm_campaign=video",
+      "permanent": false
+    },
+    {
+      "source": "/yt",
+      "destination": "/?utm_source=youtube&utm_medium=social&utm_campaign=bio",
+      "permanent": false
+    },
+    {
+      "source": "/yt/video",
+      "destination": "/video?utm_source=youtube&utm_medium=social&utm_campaign=video",
+      "permanent": false
+    },
+    {
+      "source": "/dc",
+      "destination": "/?utm_source=discord&utm_medium=social&utm_campaign=bio",
+      "permanent": false
+    },
+    {
+      "source": "/dc/video",
+      "destination": "/video?utm_source=discord&utm_medium=social&utm_campaign=video",
+      "permanent": false
     }
   ],
   "rewrites": [
+    {
+      "source": "/video",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/video/:p",
+      "destination": "/index.html"
+    },
     {
       "source": "/anime/genre/:g",
       "destination": "/api/fiche?type=anime&genre=:g"
