@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon-v2.png">
 <script>try{var t=localStorage.getItem('mx-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 <link rel="alternate" hreflang="fr" href="https://animedexfr.fr/"><link rel="alternate" hreflang="en" href="https://animedexfr.fr/en"><link rel="alternate" hreflang="x-default" href="https://animedexfr.fr/">
-<script id="mx-lang-boot">(function(){var L=null,ls;try{ls=localStorage;L=ls.getItem("mx_lang")}catch(e){}var q=(location.search.match(/[?&]lang=(fr|en)/)||[])[1];if(q){L=q;try{ls.setItem("mx_lang",q)}catch(e){}}if(/^\/en(\/|$)/.test(location.pathname)){L="en";try{ls.setItem("mx_lang","en")}catch(e){}}else if(L==="en"&&!/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)){location.replace("/en"+location.search+location.hash);L="redir"}window.MX_LANG=L==="en"?"en":"fr";if(MX_LANG==="en"){document.documentElement.lang="en";document.write('<script src="/data/en-970f52b1a5.js"><\/script>')}})();</script>
+<script id="mx-lang-boot">(function(){var L=null,ls;try{ls=localStorage;L=ls.getItem("mx_lang")}catch(e){}var q=(location.search.match(/[?&]lang=(fr|en)/)||[])[1];if(q){L=q;try{ls.setItem("mx_lang",q)}catch(e){}}if(/^\/en(\/|$)/.test(location.pathname)){L="en";try{ls.setItem("mx_lang","en")}catch(e){}}else if(L==="en"&&!/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)){location.replace("/en"+location.search+location.hash);L="redir"}window.MX_LANG=L==="en"?"en":"fr";if(MX_LANG==="en"){document.documentElement.lang="en";document.write('<script src="/data/en-2d3ef91790.js"><\/script>')}})();</script>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://s4.anilist.co">
@@ -709,6 +709,19 @@ body.mx-intro-done .brand .mark{animation:mxSlam .55s cubic-bezier(.2,1.6,.4,1) 
 .auc-bid-pill.out{opacity:.4; text-decoration:line-through;}
 .auc-bid-pill.lead{box-shadow:3px 3px 0 var(--ink);}
 </style>
+<style id="mx-opm-css">
+.mx-opm{margin:0 0 30px}
+.mx-opm-media{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#111 center/cover no-repeat;background-image:url(/videos/garou-vs-saitama-poster.jpg);box-shadow:0 14px 40px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.06)}
+.mx-opm-media video{display:block;width:100%;height:100%;object-fit:cover}
+.mx-opm-tag{position:absolute;top:12px;left:12px;font:700 10.5px/1 var(--mono);letter-spacing:1.5px;text-transform:uppercase;padding:7px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;backdrop-filter:blur(4px)}
+.mx-opm-info{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:14px}
+.mx-opm-k{font:700 10.5px/1 var(--mono);letter-spacing:2px;text-transform:uppercase;background:linear-gradient(120deg,#ff3d6e,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mx-opm-info h3{font-family:var(--display);font-size:26px;margin:6px 0 2px;letter-spacing:-.5px}
+.mx-opm-info p{margin:0;color:var(--ink-soft);font-size:14.5px}
+.mx-opm-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:12px;background:linear-gradient(120deg,#ff3d6e,#ff8a3d);color:#111;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 8px 24px rgba(255,61,110,.35);transition:transform .15s}
+.mx-opm-btn:hover{transform:translateY(-2px)}
+@media (max-width:560px){.mx-opm-media{border-radius:12px}.mx-opm-btn{width:100%;justify-content:center}.mx-opm-info h3{font-size:22px}}
+</style>
 <style id="mx-blindtest">
 .bt-eq{display:flex; align-items:flex-end; justify-content:center; gap:5px; height:64px; margin:6px auto 18px;}
 .bt-eq i{display:block; width:8px; background:var(--ink); height:10px; border-radius:1px;}
@@ -1057,6 +1070,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!done)close
 
   <!-- ANIME LIST -->
   <section class="view active" id="view-anime">
+    <div class="mx-opm" id="mx-opm" hidden>
+      <a class="mx-opm-media" href="/combat-garou-saitama" aria-label="Voir le combat complet Garou vs Saitama">
+        <video id="mx-opm-v" muted loop playsinline preload="none" poster="/videos/garou-vs-saitama-poster.jpg" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+        <span class="mx-opm-tag">Fan-animation IA</span>
+      </a>
+      <div class="mx-opm-info">
+        <div><span class="mx-opm-k">Exclusivité ANIMEDEX</span><h3>Garou vs Saitama</h3><p>Le combat complet, jusqu'au Serious Punch.</p></div>
+        <a class="mx-opm-btn" href="/combat-garou-saitama">▶ Voir le combat complet</a>
+      </div>
+    </div>
     <div class="hero">
       <span class="tag" id="anime-count-tag">Base de données</span>
       <h2>Chaque anime, sa fiche complète.</h2>
@@ -4408,8 +4431,46 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     return null;
   }
   window.mxResolveSong = resolve;
+  // ---- Aperçu vidéo Garou vs Saitama (accueil uniquement) ----
+  (function(){
+    const box = document.getElementById('mx-opm'), v = document.getElementById('mx-opm-v');
+    if(!box || !v) return;
+    if(!/^\/(en\/?)?$/.test(location.pathname)) return;      // seulement sur la page d'accueil
+    box.hidden = false;
+    const c = navigator.connection || {};
+    const slow = c.saveData || /(^|-)2g$/.test(c.effectiveType || '');
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(slow || still) return;                                      // poster seul
+    let started = false;
+    function go(){
+      if(started) return; started = true;
+      v.innerHTML = '<source src="/videos/garou-vs-saitama.webm" type="video/webm"><source src="/videos/garou-vs-saitama.mp4" type="video/mp4">';
+      v.muted = true; v.autoplay = true; v.preload = 'metadata';
+      v.load(); const p = v.play(); if(p && p.catch) p.catch(()=>{});
+    }
+    function watch(){
+      if(!('IntersectionObserver' in window)){ go(); return; }
+      const io = new IntersectionObserver(en=>{
+        en.forEach(e=>{
+          if(e.isIntersecting){ go(); if(v.paused && started){ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); } }
+          else if(started && !v.paused) v.pause();
+        });
+      }, { rootMargin:'200px' });
+      io.observe(box);
+    }
+    // pas de téléchargement tant que l'écran d'intro recouvre la page
+    function afterIntro(cb){
+      const h = document.documentElement;
+      if(!h.classList.contains('dx-lock')){ cb(); return; }
+      const mo = new MutationObserver(()=>{ if(!h.classList.contains('dx-lock')){ mo.disconnect(); cb(); } });
+      mo.observe(h, { attributes:true, attributeFilter:['class'] });
+    }
+    const boot = ()=> setTimeout(()=> afterIntro(watch), 300);
+    if(document.readyState === 'complete') boot(); else window.addEventListener('load', boot);
+  })();
   setTimeout(()=>{ try{ renderBest(); }catch(e){} }, 0);
   (function(){
+    if(/^\/(?:en\/)?quiz\/?$/.test(location.pathname)){ window.addEventListener('load', ()=> setTimeout(()=>{ try{ switchView('quiz'); }catch(e){} }, 400)); return; }
     const m = location.pathname.match(/^\/(?:en\/)?video(?:\/(\d))?\/?$/);
     if(!m) return;
     window.addEventListener('load', ()=> setTimeout(()=>{

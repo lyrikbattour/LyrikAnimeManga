@@ -69,6 +69,14 @@
   ],
   "rewrites": [
     {
+      "source": "/combat-garou-saitama",
+      "destination": "/combat-garou-saitama.html"
+    },
+    {
+      "source": "/quiz",
+      "destination": "/index.html"
+    },
+    {
       "source": "/video",
       "destination": "/index.html"
     },
@@ -207,6 +215,15 @@
         {
           "key": "Cross-Origin-Opener-Policy",
           "value": "same-origin-allow-popups"
+        }
+      ]
+    },
+    {
+      "source": "/videos/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
         }
       ]
     }
