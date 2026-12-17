@@ -73,6 +73,10 @@
       "destination": "/combat-garou-saitama.html"
     },
     {
+      "source": "/combat-madara-saitama",
+      "destination": "/combat-madara-saitama.html"
+    },
+    {
       "source": "/quiz",
       "destination": "/index.html"
     },
