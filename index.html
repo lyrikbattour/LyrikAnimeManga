@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon-v2.png">
 <script>try{var t=localStorage.getItem('mx-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 <link rel="alternate" hreflang="fr" href="https://animedexfr.fr/"><link rel="alternate" hreflang="en" href="https://animedexfr.fr/en"><link rel="alternate" hreflang="x-default" href="https://animedexfr.fr/">
-<script id="mx-lang-boot">(function(){var L=null,ls;try{ls=localStorage;L=ls.getItem("mx_lang")}catch(e){}var q=(location.search.match(/[?&]lang=(fr|en)/)||[])[1];if(q){L=q;try{ls.setItem("mx_lang",q)}catch(e){}}if(/^\/en(\/|$)/.test(location.pathname)){L="en";try{ls.setItem("mx_lang","en")}catch(e){}}else if(L==="en"&&!/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)){location.replace("/en"+location.search+location.hash);L="redir"}window.MX_LANG=L==="en"?"en":"fr";if(MX_LANG==="en"){document.documentElement.lang="en";document.write('<script src="/data/en-2d3ef91790.js"><\/script>')}})();</script>
+<script id="mx-lang-boot">(function(){var L=null,ls;try{ls=localStorage;L=ls.getItem("mx_lang")}catch(e){}var q=(location.search.match(/[?&]lang=(fr|en)/)||[])[1];if(q){L=q;try{ls.setItem("mx_lang",q)}catch(e){}}if(/^\/en(\/|$)/.test(location.pathname)){L="en";try{ls.setItem("mx_lang","en")}catch(e){}}else if(L==="en"&&!/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)){location.replace("/en"+location.search+location.hash);L="redir"}window.MX_LANG=L==="en"?"en":"fr";if(MX_LANG==="en"){document.documentElement.lang="en";document.write('<script src="/data/en-482986dfd5.js"><\/script>')}})();</script>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://s4.anilist.co">
@@ -720,6 +720,7 @@ body.mx-intro-done .brand .mark{animation:mxSlam .55s cubic-bezier(.2,1.6,.4,1) 
 .mx-opm-info p{margin:0;color:var(--ink-soft);font-size:14.5px}
 .mx-opm-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:12px;background:linear-gradient(120deg,#ff3d6e,#ff8a3d);color:#111;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 8px 24px rgba(255,61,110,.35);transition:transform .15s}
 .mx-opm-btn:hover{transform:translateY(-2px)}
+.mx-opm-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0 0 30px}.mx-opm-grid .mx-opm{margin:0;min-width:0}.mx-opm-grid .mx-opm-info h3{font-size:22px}@media (max-width:820px){.mx-opm-grid{grid-template-columns:1fr;gap:26px}}
 @media (max-width:560px){.mx-opm-media{border-radius:12px}.mx-opm-btn{width:100%;justify-content:center}.mx-opm-info h3{font-size:22px}}
 </style>
 <style id="mx-blindtest">
@@ -918,7 +919,8 @@ a.mx-goto{text-decoration:none; color:inherit; cursor:pointer;}
 
   <!-- ANIME LIST -->
   <section class="view active" id="view-anime">
-    <div class="mx-opm" id="mx-opm" hidden>
+    <div class="mx-opm-grid" id="mx-opm-grid" hidden>
+    <div class="mx-opm" id="mx-opm">
       <a class="mx-opm-media" href="/combat-garou-saitama" aria-label="Voir le combat complet Garou vs Saitama">
         <video id="mx-opm-v" muted loop playsinline preload="none" poster="/videos/garou-vs-saitama-poster.jpg" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
         <span class="mx-opm-tag">Fan-animation IA</span>
@@ -927,6 +929,17 @@ a.mx-goto{text-decoration:none; color:inherit; cursor:pointer;}
         <div><span class="mx-opm-k">Exclusivité ANIMEDEX</span><h3>Garou vs Saitama</h3><p>Le combat complet, jusqu'au Serious Punch.</p></div>
         <a class="mx-opm-btn" href="/combat-garou-saitama">▶ Voir le combat complet</a>
       </div>
+    </div>
+    <div class="mx-opm" id="mx-opm2">
+      <a class="mx-opm-media" href="/combat-madara-saitama" aria-label="Voir le combat complet Madara vs Saitama">
+        <video id="mx-opm2-v" muted loop playsinline preload="none" poster="/videos/madara-saitama-poster.jpg" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+        <span class="mx-opm-tag">Fan-animation IA</span>
+      </a>
+      <div class="mx-opm-info">
+        <div><span class="mx-opm-k">Exclusivité ANIMEDEX</span><h3>Madara vs Saitama</h3><p>Le combat complet, jusqu'au dernier coup.</p></div>
+        <a class="mx-opm-btn" href="/combat-madara-saitama">▶ Voir le combat complet</a>
+      </div>
+    </div>
     </div>
     <div class="hero">
       <span class="tag" id="anime-count-tag">Base de données</span>
@@ -4279,41 +4292,39 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
     return null;
   }
   window.mxResolveSong = resolve;
-  // ---- Aperçu vidéo Garou vs Saitama (accueil uniquement) ----
+  // ---- Aperçus vidéo des combats (accueil uniquement) ----
   (function(){
-    const box = document.getElementById('mx-opm'), v = document.getElementById('mx-opm-v');
-    if(!box || !v) return;
+    const grid = document.getElementById('mx-opm-grid');
+    if(!grid) return;
     if(!/^\/(en\/?)?$/.test(location.pathname)) return;      // seulement sur la page d'accueil
-    box.hidden = false;
+    grid.hidden = false;
     const c = navigator.connection || {};
     const slow = c.saveData || /(^|-)2g$/.test(c.effectiveType || '');
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(slow || still) return;                                      // poster seul
-    let started = false;
-    function go(){
-      if(started) return; started = true;
-      v.innerHTML = '<source src="/videos/garou-vs-saitama.webm" type="video/webm"><source src="/videos/garou-vs-saitama.mp4" type="video/mp4">';
-      v.muted = true; v.autoplay = true; v.preload = 'metadata';
-      v.load(); const p = v.play(); if(p && p.catch) p.catch(()=>{});
+    if(slow || still) return;                                      // posters seuls
+    function setup(boxId, vId, name){
+      const box = document.getElementById(boxId), v = document.getElementById(vId);
+      if(!box || !v) return null;
+      let started = false;
+      function go(){
+        if(started) return; started = true;
+        v.innerHTML = '<source src="/videos/'+name+'.webm" type="video/webm"><source src="/videos/'+name+'.mp4" type="video/mp4">';
+        v.muted = true; v.autoplay = true; v.preload = 'metadata';
+        v.load(); const p = v.play(); if(p && p.catch) p.catch(()=>{});
+      }
+      return function watch(){
+        if(!('IntersectionObserver' in window)){ go(); return; }
+        const io = new IntersectionObserver(en=>{
+          en.forEach(e=>{
+            if(e.isIntersecting){ go(); if(v.paused && started){ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); } }
+            else if(started && !v.paused) v.pause();
+          });
+        }, { rootMargin:'200px' });
+        io.observe(box);
+      };
     }
-    function watch(){
-      if(!('IntersectionObserver' in window)){ go(); return; }
-      const io = new IntersectionObserver(en=>{
-        en.forEach(e=>{
-          if(e.isIntersecting){ go(); if(v.paused && started){ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); } }
-          else if(started && !v.paused) v.pause();
-        });
-      }, { rootMargin:'200px' });
-      io.observe(box);
-    }
-    // pas de téléchargement tant que l'écran d'intro recouvre la page
-    function afterIntro(cb){
-      const h = document.documentElement;
-      if(!h.classList.contains('dx-lock')){ cb(); return; }
-      const mo = new MutationObserver(()=>{ if(!h.classList.contains('dx-lock')){ mo.disconnect(); cb(); } });
-      mo.observe(h, { attributes:true, attributeFilter:['class'] });
-    }
-    const boot = ()=> setTimeout(()=> afterIntro(watch), 300);
+    const ws = [setup('mx-opm','mx-opm-v','garou-vs-saitama'), setup('mx-opm2','mx-opm2-v','madara-saitama')].filter(Boolean);
+    const boot = ()=> setTimeout(()=> ws.forEach(w=>w()), 300);
     if(document.readyState === 'complete') boot(); else window.addEventListener('load', boot);
   })();
   setTimeout(()=>{ try{ renderBest(); }catch(e){} }, 0);
