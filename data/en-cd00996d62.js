@@ -144,6 +144,7 @@ P.unshift([/^(▶ )?Partie (\d) · (Facile|Moyen|Difficile|Expert)$/,function(m)
 [/^J'ai fait (\d+)\/(\d+) à la partie (\d) du blind test ANIMEDEX ! Tu fais mieux \?$/,'I got $1/$2 on part $3 of the ANIMEDEX blind test! Can you beat that?']);
 Object.assign(D,{"Exclusivité ANIMEDEX": "ANIMEDEX exclusive", "Le combat complet, jusqu'au Serious Punch.": "The full fight, all the way to the Serious Punch.", "▶ Voir le combat complet": "▶ Watch the full fight", "Fan-animation IA": "AI fan animation", "Voir le combat complet Garou vs Saitama": "Watch the full Garou vs Saitama fight"});
 Object.assign(D,{"Le combat complet, jusqu'au dernier coup.": "The full fight, all the way to the last blow.", "Voir le combat complet Madara vs Saitama": "Watch the full Madara vs Saitama fight"});
+Object.assign(D,{"Le combat complet, de la ville enneigée à la glace.": "The full fight, from the snowy city to the ice.", "Voir le combat complet Jinwoo vs Saitama": "Watch the full Jinwoo vs Saitama fight"});
 function dt(s){return String(s).replace(/(\d+) (janv\.|févr\.|mars|avril|mai|juin|juil\.|août|sept\.|oct\.|nov\.|déc\.) (\d{4})/,function(a,d,mo,y){return MO[mo]+' '+d+', '+y})}
 function T(s){var k=n(s);if(!k||!/[A-Za-zÀ-ÿ]/.test(k))return null;if(Object.prototype.hasOwnProperty.call(D,k))return D[k];
  for(var i=0;i<P.length;i++){var m=k.match(P[i][0]);if(m)return typeof P[i][1]==='function'?P[i][1](m):k.replace(P[i][0],P[i][1])}

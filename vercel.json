@@ -68,6 +68,7 @@
     }
   ],
   "rewrites": [
+    {"source":"/combat-jinwoo-saitama","destination":"/combat-jinwoo-saitama.html"},
     {
       "source": "/combat-garou-saitama",
       "destination": "/combat-garou-saitama.html"
