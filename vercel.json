@@ -68,6 +68,7 @@
     }
   ],
   "rewrites": [
+    {"source":"/combat-garou-toji","destination":"/combat-garou-toji.html"},
     {"source":"/combat-igris-toji","destination":"/combat-igris-toji.html"},
     {"source":"/combat-jinwoo-saitama","destination":"/combat-jinwoo-saitama.html"},
     {

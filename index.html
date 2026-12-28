@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon-v2.png">
 <script>try{var t=localStorage.getItem('mx-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 <link rel="alternate" hreflang="fr" href="https://animedexfr.fr/"><link rel="alternate" hreflang="en" href="https://animedexfr.fr/en"><link rel="alternate" hreflang="x-default" href="https://animedexfr.fr/">
-<script id="mx-lang-boot">(function(){var L=null,ls;try{ls=localStorage;L=ls.getItem("mx_lang")}catch(e){}var q=(location.search.match(/[?&]lang=(fr|en)/)||[])[1];if(q){L=q;try{ls.setItem("mx_lang",q)}catch(e){}}if(/^\/en(\/|$)/.test(location.pathname)){L="en";try{ls.setItem("mx_lang","en")}catch(e){}}else if(L==="en"&&!/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)){location.replace("/en"+location.search+location.hash);L="redir"}window.MX_LANG=L==="en"?"en":"fr";if(MX_LANG==="en"){document.documentElement.lang="en";document.write('<script src="/data/en-17eda4d988.js"><\/script>')}})();</script>
+<script id="mx-lang-boot">(function(){var L=null,ls;try{ls=localStorage;L=ls.getItem("mx_lang")}catch(e){}var q=(location.search.match(/[?&]lang=(fr|en)/)||[])[1];if(q){L=q;try{ls.setItem("mx_lang",q)}catch(e){}}if(/^\/en(\/|$)/.test(location.pathname)){L="en";try{ls.setItem("mx_lang","en")}catch(e){}}else if(L==="en"&&!/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)){location.replace("/en"+location.search+location.hash);L="redir"}window.MX_LANG=L==="en"?"en":"fr";if(MX_LANG==="en"){document.documentElement.lang="en";document.write('<script src="/data/en-5728cfe824.js"><\/script>')}})();</script>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://s4.anilist.co">
@@ -720,7 +720,7 @@ body.mx-intro-done .brand .mark{animation:mxSlam .55s cubic-bezier(.2,1.6,.4,1) 
 .mx-opm-info p{margin:0;color:var(--ink-soft);font-size:14.5px}
 .mx-opm-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:12px;background:linear-gradient(120deg,#ff3d6e,#ff8a3d);color:#111;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 8px 24px rgba(255,61,110,.35);transition:transform .15s}
 .mx-opm-btn:hover{transform:translateY(-2px)}
-.mx-opm-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0 0 30px}.mx-opm-grid .mx-opm{margin:0;min-width:0}.mx-opm-grid .mx-opm-info h3{font-size:22px}@media (max-width:820px){.mx-opm-grid{grid-template-columns:1fr;gap:26px}}
+.mx-opm-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0 0 30px}.mx-opm-grid .mx-opm{margin:0;min-width:0}.mx-opm-grid .mx-opm-info h3{font-size:22px}.mx-opm-grid>.mx-opm:first-child{grid-column:1/-1}@media (max-width:820px){.mx-opm-grid{grid-template-columns:1fr;gap:26px}}
 @media (max-width:560px){.mx-opm-media{border-radius:12px}.mx-opm-btn{width:100%;justify-content:center}.mx-opm-info h3{font-size:22px}}
 </style>
 <style id="mx-blindtest">
@@ -920,6 +920,16 @@ a.mx-goto{text-decoration:none; color:inherit; cursor:pointer;}
   <!-- ANIME LIST -->
   <section class="view active" id="view-anime">
     <div class="mx-opm-grid" id="mx-opm-grid" hidden>
+    <div class="mx-opm" id="mx-opm5">
+      <a class="mx-opm-media" href="/combat-garou-toji" aria-label="Voir le combat complet Garou vs Toji">
+        <video id="mx-opm5-v" muted loop playsinline preload="none" poster="/videos/garou-toji-poster.jpg" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+        <span class="mx-opm-tag">Fan-animation IA</span>
+      </a>
+      <div class="mx-opm-info">
+        <div><span class="mx-opm-k">Exclusivité ANIMEDEX</span><h3>Garou vs Toji</h3><p>Le combat complet sur un toit au-dessus des nuages.</p></div>
+        <a class="mx-opm-btn" href="/combat-garou-toji">▶ Voir le combat complet</a>
+      </div>
+    </div>
     <div class="mx-opm" id="mx-opm4">
       <a class="mx-opm-media" href="/combat-igris-toji" aria-label="Voir le combat complet Igris vs Toji">
         <video id="mx-opm4-v" muted loop playsinline preload="none" poster="/videos/igris-toji-poster.jpg" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
@@ -4343,7 +4353,7 @@ document.getElementById('auc-on-quit-play-btn').addEventListener('click', quitAu
         io.observe(box);
       };
     }
-    const ws = [setup('mx-opm','mx-opm-v','garou-vs-saitama'), setup('mx-opm2','mx-opm2-v','madara-saitama'), setup('mx-opm3','mx-opm3-v','jinwoo-saitama'), setup('mx-opm4','mx-opm4-v','igris-toji')].filter(Boolean);
+    const ws = [setup('mx-opm','mx-opm-v','garou-vs-saitama'), setup('mx-opm2','mx-opm2-v','madara-saitama'), setup('mx-opm3','mx-opm3-v','jinwoo-saitama'), setup('mx-opm4','mx-opm4-v','igris-toji'), setup('mx-opm5','mx-opm5-v','garou-toji')].filter(Boolean);
     const boot = ()=> setTimeout(()=> ws.forEach(w=>w()), 300);
     if(document.readyState === 'complete') boot(); else window.addEventListener('load', boot);
   })();
