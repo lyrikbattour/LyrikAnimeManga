@@ -21,6 +21,14 @@ const GSLUG = { fr: {}, en: {} }; for (const k of Object.keys(GEN)) { GSLUG.fr[G
 const ART = { sport: ['meilleurs-animes-de-sport', 'Les meilleurs animés de sport'], drame: ['animes-les-plus-tristes', 'Les animés les plus tristes'], fantasy: ['decouvrir-isekai', "Découvrir l'isekai"], shonen: ['shonen-seinen-shojo-josei', 'Shōnen, seinen, shōjo, josei : les différences'], seinen: ['shonen-seinen-shojo-josei', 'Shōnen, seinen, shōjo, josei : les différences'], action: ['10-animes-pour-debuter', '10 animés pour débuter'], aventure: ['par-ou-commencer-one-piece', 'Par où commencer One Piece ?'] };
 const MIN_G = 8;
 const gCount = (lg, type, slug) => DB[lg][type].filter(x => (x.genres || []).includes(GEN[slug][lg])).length;
+// combats vidéo ANIMEDEX liés à une série
+const CB = {"toji-sukuna": ["toji-sukuna", "Toji vs Sukuna", "Toji vs Sukuna", "1:48"], "toji-sabreurs": ["toji-sabreurs", "Toji vs Zoro, Kirito et Trunks", "Toji vs Zoro, Kirito and Trunks", "2:34"], "garou-toji": ["garou-toji", "Garou vs Toji", "Garou vs Toji", "1:17"], "igris-toji": ["igris-toji", "Igris vs Toji", "Igris vs Toji", "1:08"], "jinwoo-saitama": ["jinwoo-saitama", "Jinwoo vs Saitama", "Jinwoo vs Saitama", "1:31"], "madara-saitama": ["madara-saitama", "Madara vs Saitama", "Madara vs Saitama", "1:19"], "garou-saitama": ["garou-vs-saitama", "Garou vs Saitama", "Garou vs Saitama", "0:55"]};
+const CBF = {"jjk": ["toji-sukuna", "toji-sabreurs", "garou-toji", "igris-toji"], "one-punch-man-anime": ["garou-toji", "jinwoo-saitama", "madara-saitama", "garou-saitama"], "one-punch-man": ["garou-toji", "jinwoo-saitama", "madara-saitama", "garou-saitama"], "jjk-manga": ["toji-sukuna", "toji-sabreurs", "garou-toji", "igris-toji"], "solo-leveling": ["jinwoo-saitama", "igris-toji"], "naruto": ["madara-saitama"], "naruto-manga": ["madara-saitama"], "one-piece": ["toji-sabreurs"], "one-piece-manga": ["toji-sabreurs"], "sao": ["toji-sabreurs"], "dbz": ["toji-sabreurs"]};
+function fights(id) {
+  const l = CBF[id]; if (!l) return '';
+  const en = LG === 'en';
+  return `<h2>${en ? 'Our fights' : 'Nos combats en vidéo'}</h2><p class="lede">${en ? 'AI fan animations made by ANIMEDEX.' : 'Des fan-animations IA réalisées par ANIMEDEX.'}</p><ul class="fights">${l.map(k => `<li><a href="${P}/combat-${k}"><img loading="lazy" src="/videos/${CB[k][0]}-400.webp" alt="" width="400" height="225"><span>▶ ${esc(CB[k][en ? 2 : 1])} <small>${CB[k][3]}</small></span></a></li>`).join('')}</ul>`;
+}
 let DATA = DATA_FR, LG = 'fr', P = '';
 const SITE = 'https://animedexfr.fr';
 const IDX = {}; for (const l of ['fr', 'en']) IDX[l] = { anime: new Map(DB[l].anime.map(x => [x.id, x])), manga: new Map(DB[l].manga.map(x => [x.id, x])) };
@@ -96,6 +104,8 @@ h2{font-family:var(--display);font-size:22px;letter-spacing:-.4px;margin:44px 0 
 .grid a{text-decoration:none;display:block}
 .grid img{width:100%;aspect-ratio:2/3;object-fit:cover;border:1px solid var(--ink);display:block;background:var(--bg-alt)}
 .grid span{display:block;font-size:13px;font-weight:600;margin-top:6px;line-height:1.25}
+.fights{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:16px}.fights a{text-decoration:none;display:block}.fights img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border:2px solid var(--ink)}.fights span{display:block;font-weight:700;margin-top:7px;line-height:1.3}.fights small{color:var(--ink-faint);font-weight:500}
+.flt{display:block;width:100%;max-width:520px;margin:0 0 18px;padding:13px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:16px var(--body)}.grid li{content-visibility:auto;contain-intrinsic-size:auto 250px}.none{display:none;color:var(--ink-soft)}
 .lede{color:var(--ink-soft);max-width:62ch;margin-top:10px}
 .avis p{line-height:1.65;max-width:70ch;margin:0 0 10px}
 footer{border-top:2px solid var(--ink);padding:22px 16px;font-family:var(--mono);font-size:11px;color:var(--ink-faint);text-align:center;line-height:1.9}
@@ -123,7 +133,7 @@ function shell({ title, desc, path, image, body, ld, alt }) {
 <style>${CSS}</style>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 </head><body>
-<header><a class="brand" href="${P}/"><i></i>ANIMEDEX</a><nav><a href="${P}/anime">${L.anime}</a><a href="${P}/manga">${L.manga}</a><a href="${P}/">${L.games}</a><a href="${LG === 'en' ? SITE + path.replace('/similar', '/similaires') + '?lang=fr' : SITE + '/en' + path.replace('/similaires', '/similar')}" hreflang="${LG === 'en' ? 'fr' : 'en'}" lang="${LG === 'en' ? 'fr' : 'en'}">${LG === 'en' ? 'FR' : 'EN'}</a></nav></header>
+<header><a class="brand" href="${P}/"><i></i>ANIMEDEX</a><nav><a href="${P}/anime">${L.anime}</a><a href="${P}/manga">${L.manga}</a><a href="${P}/combats">${LG === 'en' ? 'Fights' : 'Combats'}</a><a href="${LG === 'en' ? SITE + path.replace('/similar', '/similaires') + '?lang=fr' : SITE + '/en' + path.replace('/similaires', '/similar')}" hreflang="${LG === 'en' ? 'fr' : 'en'}" lang="${LG === 'en' ? 'fr' : 'en'}">${LG === 'en' ? 'FR' : 'EN'}</a></nav></header>
 <main>${body}</main>
 <footer>${L.foot}<br>
 <a href="${P}/">${L.home}</a> · <a href="${P}/anime">${L.allA}</a> · <a href="${P}/manga">${L.allM}</a> · <a href="/confidentialite.html">${L.privacy}</a><br>${LG === 'en' ? '' : '<a href="/articles/">Articles</a> · '}<a href="/a-propos.html">${LG === 'en' ? 'About' : 'À propos'}</a> · <a href="/contact.html">Contact</a> · <a href="/mentions-legales.html">${LG === 'en' ? 'Legal notice' : 'Mentions légales'}</a></footer>
@@ -183,6 +193,7 @@ function pageItem(it, type) {
 </div>
 ${LG === 'fr' && it.avis ? `<h2>Notre avis sur ${esc(it.title)}</h2><div class="avis"><p>${esc(it.avis.a)}</p><p><b>Pour qui ?</b> ${esc(it.avis.p)}</p><p><b>Par où commencer ?</b> ${esc(it.avis.d)}</p></div>` : ''}
 ${chars ? `<h2>${L.chars(esc(it.title))}</h2><ul class="chars">${chars}</ul>` : ''}
+${fights(it.id)}
 ${music ? `<h2>${L.music(esc(it.title))}</h2><div class="cols">${music}</div>` : ''}
 <h2>${L.where(esc(it.title))}</h2>
 <div class="aff">${aff.map(a => `<a href="${amazon(a[1])}" target="_blank" rel="sponsored nofollow noopener">${a[0]}</a>`).join('')}</div>
@@ -272,7 +283,10 @@ function pageList(type) {
 <h2>${L.byGenre}</h2>
 ${genreChips(type)}
 <h2>${L.az(items.length)}</h2>
-<ul class="grid">${items.map(x => card(x, type)).join('')}</ul>`;
+<input class="flt" id="flt" type="search" autocomplete="off" placeholder="${LG === 'en' ? 'Type a title…' : 'Tape un titre…'}" aria-label="${LG === 'en' ? 'Filter by title' : 'Filtrer par titre'}">
+<p class="none" id="none">${LG === 'en' ? 'No title matches. Check the spelling or try a shorter word.' : "Aucun titre ne correspond. Vérifie l'orthographe ou essaie un mot plus court."}</p>
+<ul class="grid" id="all">${items.map(x => card(x, type)).join('')}</ul>
+<script>(function(){var i=document.getElementById('flt'),l=[].slice.call(document.querySelectorAll('#all li')),n=function(s){return s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'')},t=l.map(function(x){return n(x.textContent+' '+x.firstChild.getAttribute('href').split('/').pop())});i.oninput=function(){var q=n(i.value),c=0;l.forEach(function(x,k){var o=t[k].indexOf(q)>=0;x.hidden=!o;if(o)c++});document.getElementById('none').style.display=c?'none':'block'}})()</script>`;
   return shell({ title, desc, path: `/${type}`, body });
 }
 
