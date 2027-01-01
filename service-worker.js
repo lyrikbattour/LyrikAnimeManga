@@ -2,7 +2,7 @@
 // Comme tout le contenu (images, données) est intégré directement dans index.html,
 // mettre index.html en cache suffit à rendre tout le catalogue consultable hors-ligne.
 
-const CACHE_NAME = 'animedex-cache-v3';
+const CACHE_NAME = 'animedex-cache-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -27,24 +27,20 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Stratégie : réseau d'abord (pour avoir la dernière version + Firebase en ligne),
-// secours sur le cache si hors-ligne. Les appels vers des domaines externes
-// (Google, Firebase, Spotify, YouTube) ne sont volontairement pas mis en cache
-// puisqu'ils nécessitent une vraie connexion de toute façon.
+// Stratégie :
+//  - /data/ et /img/ : fichiers à nom unique, donc cache d'abord (ouverture bien plus rapide aux visites suivantes) ;
+//  - /videos/ : jamais mises en cache ici (trop lourdes, le navigateur s'en charge) ;
+//  - le reste : réseau d'abord, cache en secours hors-ligne.
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return; // laisse passer les requêtes externes normalement
-  if (event.request.method !== 'GET' || url.pathname.startsWith('/api/')) return; // pas de cache pour les envois et l'API
-
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        return response;
-      })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/index.html')))
-  );
+  const req = event.request, url = new URL(req.url);
+  if (url.origin !== self.location.origin || req.method !== 'GET') return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/videos/')) return;
+  const save = (r) => { if (r.ok && r.status === 200) { const c = r.clone(); event.waitUntil(caches.open(CACHE_NAME).then((k) => k.put(req, c)).catch(() => {})); } return r; };
+  if (/^\/(data|img)\//.test(url.pathname)) {
+    event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then(save)));
+    return;
+  }
+  event.respondWith(fetch(req).then(save).catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('/') : Response.error()))));
 });
 
 // Notifications : le serveur envoie un « réveil » sans contenu, le service worker va chercher les messages en attente

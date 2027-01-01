@@ -68,11 +68,70 @@
     }
   ],
   "rewrites": [
-    {"source":"/combat-toji-sukuna","destination":"/combat-toji-sukuna.html"},
-    {"source":"/combat-toji-sabreurs","destination":"/combat-toji-sabreurs.html"},
-    {"source":"/combat-garou-toji","destination":"/combat-garou-toji.html"},
-    {"source":"/combat-igris-toji","destination":"/combat-igris-toji.html"},
-    {"source":"/combat-jinwoo-saitama","destination":"/combat-jinwoo-saitama.html"},
+    {
+      "source": "/combats",
+      "destination": "/combats.html"
+    },
+    {
+      "source": "/en/combats",
+      "destination": "/en-combats.html"
+    },
+    {
+      "source": "/tournoi",
+      "destination": "/tournoi.html"
+    },
+    {
+      "source": "/en/tournoi",
+      "destination": "/en-tournoi.html"
+    },
+    {
+      "source": "/en/combat-toji-sukuna",
+      "destination": "/en-combat-toji-sukuna.html"
+    },
+    {
+      "source": "/en/combat-toji-sabreurs",
+      "destination": "/en-combat-toji-sabreurs.html"
+    },
+    {
+      "source": "/en/combat-garou-toji",
+      "destination": "/en-combat-garou-toji.html"
+    },
+    {
+      "source": "/en/combat-igris-toji",
+      "destination": "/en-combat-igris-toji.html"
+    },
+    {
+      "source": "/en/combat-jinwoo-saitama",
+      "destination": "/en-combat-jinwoo-saitama.html"
+    },
+    {
+      "source": "/en/combat-madara-saitama",
+      "destination": "/en-combat-madara-saitama.html"
+    },
+    {
+      "source": "/en/combat-garou-saitama",
+      "destination": "/en-combat-garou-saitama.html"
+    },
+    {
+      "source": "/combat-toji-sukuna",
+      "destination": "/combat-toji-sukuna.html"
+    },
+    {
+      "source": "/combat-toji-sabreurs",
+      "destination": "/combat-toji-sabreurs.html"
+    },
+    {
+      "source": "/combat-garou-toji",
+      "destination": "/combat-garou-toji.html"
+    },
+    {
+      "source": "/combat-igris-toji",
+      "destination": "/combat-igris-toji.html"
+    },
+    {
+      "source": "/combat-jinwoo-saitama",
+      "destination": "/combat-jinwoo-saitama.html"
+    },
     {
       "source": "/combat-garou-saitama",
       "destination": "/combat-garou-saitama.html"
