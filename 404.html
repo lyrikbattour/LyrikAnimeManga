@@ -7,22 +7,24 @@
 <link rel="icon" href="/icon-192-v2.png">
 <meta name="theme-color" content="#0a0a0a">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('mx-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 <style>
+  :root{--bg:#fff;--ink:#0a0a0a;--soft:#5c5c5c}:root[data-theme="dark"]{--bg:#0f0f10;--ink:#f3f3f1;--soft:#b0b0ac;color-scheme:dark}
   *{box-sizing:border-box; margin:0; padding:0;}
   body{
-    background:#ffffff; color:#0a0a0a; font-family:'Inter', sans-serif;
+    background:var(--bg); color:var(--ink); font-family:'Inter', sans-serif;
     min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
     text-align:center; padding:24px;
   }
-  .mark{width:14px; height:14px; background:#0a0a0a; margin:0 auto 18px;}
+  .mark{width:14px; height:14px; background:var(--ink); margin:0 auto 18px;}
   h1{font-family:'Archivo Black', sans-serif; font-size:clamp(48px,12vw,96px); letter-spacing:-2px; line-height:1;}
-  p{font-size:15px; color:#5c5c5c; max-width:380px; margin:16px auto 28px; line-height:1.6;}
+  p{font-size:15px; color:var(--soft); max-width:380px; margin:16px auto 28px; line-height:1.6;}
   a{
     font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:1px; text-transform:uppercase;
-    padding:12px 24px; border:2px solid #0a0a0a; background:#0a0a0a; color:#ffffff; text-decoration:none;
+    padding:12px 24px; border:2px solid var(--ink); background:var(--ink); color:var(--bg); text-decoration:none;
   }
-  a.g{background:#fff;color:#0a0a0a;padding:12px 16px}a.g:hover{background:#0a0a0a;color:#fff}
-  a:hover{background:#ffffff; color:#0a0a0a;}
+  a.g{background:var(--bg);color:var(--ink);padding:12px 16px}a.g:hover{background:var(--ink);color:var(--bg)}
+  a:hover{background:var(--bg); color:var(--ink);}
 </style>
 </head>
 <body>
