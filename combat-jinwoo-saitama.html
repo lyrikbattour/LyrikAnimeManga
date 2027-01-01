@@ -63,6 +63,7 @@ footer{margin-top:20px;font-size:14px;color:var(--soft);line-height:2}footer a{c
 @media (max-width:720px){.feat{grid-template-columns:1fr}.ft{padding:18px}.bar,.ctab{flex-direction:column;align-items:stretch}.top nav a.hm{display:none}.top nav a{padding:10px 7px}}
 @media (max-width:560px){.player{border-radius:12px;width:auto;margin:0 -8px}.big{width:68px;height:68px;margin:-34px}.nx{gap:12px}.nx .btn{min-height:40px;padding:8px 13px;font-size:13.5px}.vote{padding:18px 12px}.vs{gap:8px}.vs button b{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.vm a{color:#ffb08a;font-weight:700}
 </style></head>
 <body><main>
 <div class="top"><a class="brand" href="/" aria-label="ANIMEDEX"><i>A</i><span>ANIME<b>DEX</b></span></a><nav><a href="/combats">Combats</a><a class="hm" href="/anime">Animés</a><a class="hm" href="/manga">Mangas</a><a href="/tournoi">Tournoi</a><a href="/en/combat-jinwoo-saitama" title="English version" hreflang="en">EN</a></nav></div>
@@ -125,11 +126,11 @@ $('sh').onclick=function(){
   (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast(EN?'Link copied':'Lien copié')},function(){prompt(EN?'Copy this link':'Copie ce lien',u)});
 };
 /* vote : 1 = premier camp, 2 = second camp, enregistré avec l'identité Firebase du site */
-var ID='combat:'+CB.k,LS='mx_vote_'+CB.k,mine=0,base={1:0,2:0},known=false,busy=false,B=[].slice.call(document.querySelectorAll('.vs button')),vm=$('vm');
+var ID='combat:'+CB.k,LS='mx_vote_'+CB.k,mine=0,base={1:0,2:0},known=false,busy=false,seen=false,B=[].slice.call(document.querySelectorAll('.vs button')),vm=$('vm');
 try{mine=+localStorage.getItem(LS)||0}catch(e){}
 function paint(){
   var n=base[1]+base[2];
-  B.forEach(function(b){var k=b.dataset.v,pc=n?Math.round(base[k]*100/n):0;if(k==='2'&&n)pc=100-Math.round(base[1]*100/n);b.setAttribute('aria-pressed',String(mine==k));b.querySelector('i').style.transform='scaleX('+(mine&&n?pc/100:0)+')';b.querySelector('span').textContent=mine&&n?pc+' %':''});
+  B.forEach(function(b){var k=b.dataset.v,pc=n?Math.round(base[k]*100/n):0;if(k==='2'&&n)pc=100-Math.round(base[1]*100/n);b.setAttribute('aria-pressed',String(mine==k));b.querySelector('i').style.transform='scaleX('+((mine||seen)&&n?pc/100:0)+')';b.querySelector('span').textContent=(mine||seen)&&n?pc+' %':''});
   vm.textContent=!known?'':!n?(EN?'No votes yet: be the first.':'Aucun vote pour le moment : sois le premier.'):(n+(EN?(n>1?' votes':' vote'):(n>1?' votes':' vote'))+(mine?(EN?' · tap the other side to change your mind':' · touche l’autre camp pour changer d’avis'):(EN?' · vote to see the result':' · vote pour voir le résultat')));
 }
 function load(){return fetch('https://firestore.googleapis.com/v1/projects/lyrikanimemanga/databases/(default)/documents/ratings/'+encodeURIComponent(ID)).then(function(r){if(r.status===404)return{};if(!r.ok)throw 0;return r.json()}).then(function(j){base={1:0,2:0};Object.keys(j.fields||{}).forEach(function(u){var x=j.fields[u],n=+(x.integerValue||x.doubleValue||0);if(n===1||n===2)base[n]++});known=true;if(mine&&!base[mine]){mine=0;try{localStorage.removeItem(LS)}catch(e){}}paint()}).catch(function(){})}
@@ -140,7 +141,7 @@ function sdk(){return fb||(fb=Promise.all(['app','auth','firestore'].map(functio
 B.forEach(function(b){b.onclick=function(){
   var k=+b.dataset.v;if(busy||k===mine)return;busy=true;vm.textContent=EN?'Saving your vote…':'Enregistrement du vote…';
   sdk().then(function(w){return w(k)}).then(function(){mine=k;try{localStorage.setItem(LS,k)}catch(e){}return load()}).then(function(){busy=false;paint()}).catch(function(e){busy=false;
-    vm.innerHTML=e&&e.code==='permission-denied'?(EN?'Voting needs an account: <a href="/en">sign in on ANIMEDEX</a>, then come back.':'Il faut un compte pour voter : <a href="/">connecte-toi sur ANIMEDEX</a>, puis reviens ici.'):(EN?'Your vote did not go through. Check your connection and try again.':'Ton vote n’est pas passé. Vérifie ta connexion et réessaie.')});
+    if(e&&e.code==='permission-denied'){seen=true;paint()}vm.innerHTML=e&&e.code==='permission-denied'?(EN?'Voting needs a free account. <a href="/en?connexion=1">Sign in or sign up</a>, then come back to vote.':'Il faut un compte gratuit pour voter. <a href="/?connexion=1">Connecte-toi ou inscris-toi</a>, puis reviens voter.'):(EN?'Your vote did not go through. Check your connection and try again.':'Ton vote n’est pas passé. Vérifie ta connexion et réessaie.')});
 }});
 load();
 })();
