@@ -10,7 +10,7 @@ const FMT = { TV: 'Série TV', TV_SHORT: 'Format court', ONA: 'Série web (ONA)'
 const SRC = { MANGA: 'Manga', LIGHT_NOVEL: 'Light novel', WEB_NOVEL: 'Web novel', NOVEL: 'Roman', ORIGINAL: 'Création originale', VIDEO_GAME: 'Jeu vidéo', GAME: 'Jeu', OTHER: 'Autre', WEB_MANGA: 'Webcomic', MULTIMEDIA_PROJECT: 'Projet multimédia', CARD_GAME: 'Jeu de cartes', VISUAL_NOVEL: 'Visual novel' };
 const SEASON_FR = { WINTER: 'Hiver', SPRING: 'Printemps', SUMMER: 'Été', FALL: 'Automne' };
 const SEASON_EN = { WINTER: 'Winter', SPRING: 'Spring', SUMMER: 'Summer', FALL: 'Fall' };
-const MAX_NEW_PER_RUN = 6;
+const MAX_NEW_PER_RUN = 15;
 
 function current() {
   const d = new Date(), m = d.getUTCMonth();
@@ -123,11 +123,14 @@ module.exports = async (req, res) => {
   await save();
   // 2) puis on rédige les vrais résumés, dans le temps disponible (la suite au passage suivant)
   let written = 0;
-  for (const it of cur.items.filter(i => i.lite)) {
-    if (written >= MAX_NEW_PER_RUN || Date.now() - t0 > 30000) break;
-    const m = media.find(x => x.id === it.al); if (!m) { delete it.lite; continue; }
-    const w = await write(m); if (!w || !w.fr || !w.en) break;
-    const n = toItem(m, w, season); n.id = it.id; Object.assign(it, n); delete it.lite; written++;
+  const lite = cur.items.filter(i => i.lite);
+  for (let i = 0; i < lite.length && written < MAX_NEW_PER_RUN && Date.now() - t0 < 25000; i += 5) {
+    const ok = await Promise.all(lite.slice(i, i + 5).map(async it => {
+      const m = media.find(x => x.id === it.al); if (!m) { delete it.lite; return 0; }
+      const w = await write(m).catch(() => null); if (!w || !w.fr || !w.en) return 0;
+      const n = toItem(m, w, season); n.id = it.id; Object.assign(it, n); delete it.lite; return 1;
+    }));
+    const k = ok.reduce((x, y) => x + y, 0); written += k; if (!k) break;
   }
   cur.left = cur.items.filter(i => i.lite).length;
   if (written) await save();
