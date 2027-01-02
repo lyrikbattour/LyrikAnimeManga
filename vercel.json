@@ -65,9 +65,50 @@
       "source": "/dc/video",
       "destination": "/video?utm_source=discord&utm_medium=social&utm_campaign=video",
       "permanent": false
+    },
+    {
+      "source": "/decouvrir.html",
+      "destination": "/jeux",
+      "permanent": false
     }
   ],
   "rewrites": [
+    {
+      "source": "/jeux",
+      "destination": "/jeux.html"
+    },
+    {
+      "source": "/en/jeux",
+      "destination": "/en-jeux.html"
+    },
+    {
+      "source": "/quel-anime",
+      "destination": "/quel-anime.html"
+    },
+    {
+      "source": "/en/quel-anime",
+      "destination": "/en-quel-anime.html"
+    },
+    {
+      "source": "/tier-list",
+      "destination": "/tier-list.html"
+    },
+    {
+      "source": "/en/tier-list",
+      "destination": "/en-tier-list.html"
+    },
+    {
+      "source": "/calendrier",
+      "destination": "/api/calendrier"
+    },
+    {
+      "source": "/en/calendrier",
+      "destination": "/api/calendrier?lang=en"
+    },
+    {
+      "source": "/en/quiz",
+      "destination": "/index.html"
+    },
     {
       "source": "/combats",
       "destination": "/combats.html"

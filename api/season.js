@@ -37,7 +37,7 @@ async function gemini(prompt, schema) {
   for (const model of MODELS) {
     try {
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-        method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+        method: 'POST', signal: AbortSignal.timeout(9000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
         body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.5, maxOutputTokens: 1400, responseMimeType: 'application/json', responseSchema: schema } })
       });
       if (!r.ok) continue;
@@ -58,6 +58,16 @@ async function write(m) {
   return gemini(prompt, { type: 'OBJECT', properties: { fr: { type: 'STRING' }, en: { type: 'STRING' }, chars: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, fr: { type: 'STRING' }, en: { type: 'STRING' } }, required: ['name', 'fr', 'en'] } } }, required: ['fr', 'en'] });
 }
 
+// présentation factuelle en attendant le résumé rédigé (aucune invention : uniquement les données de la série)
+function plain(m, season) {
+  const g = m.genres.slice(0, 2), st = m.studios.nodes[0], src = SRC[m.source], t = (m.title.english || m.title.romaji || '').trim();
+  const S = { WINTER: "de l'hiver", SPRING: 'du printemps', SUMMER: "de l'été", FALL: "de l'automne" }[season.s];
+  return {
+    fr: t + ' est un animé ' + S + ' ' + season.y + (st ? ', produit par ' + st.name : '') + '.' + (g.length ? ' Genres : ' + g.map(x => G[x] || x).join(', ').toLowerCase() + '.' : '') + (src && src !== 'Autre' ? ' Origine : ' + src.toLowerCase() + '.' : '') + (m.episodes ? ' ' + m.episodes + ' épisodes prévus.' : '') + ' Le résumé complet arrive bientôt.',
+    en: t + ' is a ' + SEASON_EN[season.s].toLowerCase() + ' ' + season.y + ' anime' + (st ? ' produced by ' + st.name : '') + '.' + (g.length ? ' Genres: ' + g.join(', ').toLowerCase() + '.' : '') + (m.episodes ? ' ' + m.episodes + ' episodes planned.' : '') + ' Full synopsis coming soon.',
+    chars: []
+  };
+}
 function toItem(m, w, season) {
   const ep = m.episodes, sd = m.startDate || {};
   const title = (m.title.english || m.title.romaji || '').replace(/\s+/g, ' ').trim();
@@ -92,7 +102,8 @@ module.exports = async (req, res) => {
   }
   const day = new Date().toISOString().slice(0, 10);
   const cur = (await load(key)) || { season: season.s + '-' + season.y, items: [], next: {}, day: '' };
-  if (cur.day === day && !q.force) return res.status(200).json({ skipped: 'deja fait aujourd hui', items: cur.items.length });
+  if (cur.day === day && !cur.left && !q.force) return res.status(200).json({ skipped: 'deja fait aujourd hui', items: cur.items.length });
+  const t0 = Date.now(), save = () => put(key, JSON.stringify(cur), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
   let media;
   try { media = await anilist(season.s, season.y); } catch (e) { return res.status(502).json({ error: String(e).slice(0, 120) }); }
   const have = new Set(cur.items.map(i => i.al)), ids = new Set();
@@ -102,15 +113,23 @@ module.exports = async (req, res) => {
   for (const it of cur.items) { const m = media.find(x => x.id === it.al); if (m) { it.x.next = m.nextAiringEpisode; it.x.st = m.status; it.x.score = m.averageScore; } }
   let added = 0;
   const todo = media.filter(m => !STATIC.has(m.id) && !have.has(m.id) && m.popularity >= 1500 && m.description && !m.genres.includes('Ecchi') && !m.genres.includes('Hentai'));
+  // 1) toutes les nouvelles séries entrent tout de suite, avec une présentation factuelle
   for (const m of todo) {
-    if (added >= MAX_NEW_PER_RUN) break;
-    const w = await write(m);
-    if (!w || !w.fr || !w.en) continue;
-    const it = toItem(m, w, season);
+    const it = toItem(m, plain(m, season), season); it.lite = 1;
     while (cur.items.some(i => i.id === it.id) || ids.has(it.id)) it.id += '-' + season.y;
     ids.add(it.id); cur.items.push(it); added++;
   }
-  cur.day = day; cur.updated = Date.now();
-  await put(key, JSON.stringify(cur), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
-  return res.status(200).json({ ok: true, season: season.s + '-' + season.y, added, total: cur.items.length, remaining: Math.max(0, todo.length - added) });
+  cur.day = day; cur.updated = Date.now(); cur.left = cur.items.filter(i => i.lite).length;
+  await save();
+  // 2) puis on rédige les vrais résumés, dans le temps disponible (la suite au passage suivant)
+  let written = 0;
+  for (const it of cur.items.filter(i => i.lite)) {
+    if (written >= MAX_NEW_PER_RUN || Date.now() - t0 > 30000) break;
+    const m = media.find(x => x.id === it.al); if (!m) { delete it.lite; continue; }
+    const w = await write(m); if (!w || !w.fr || !w.en) break;
+    const n = toItem(m, w, season); n.id = it.id; Object.assign(it, n); delete it.lite; written++;
+  }
+  cur.left = cur.items.filter(i => i.lite).length;
+  if (written) await save();
+  return res.status(200).json({ ok: true, season: season.s + '-' + season.y, added, written, total: cur.items.length, remaining: cur.left });
 };
