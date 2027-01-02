@@ -78,11 +78,13 @@ main>h2{margin-top:44px;padding-top:18px;border-top:2px solid var(--ink)}
 @media (max-width:640px){.champ{grid-template-columns:112px 1fr;gap:16px;align-items:start}.champ h2{margin-top:10px}.champ .btns{grid-column:1/-1}.champ .btns .btn{flex:1 1 44%}.duel{gap:8px}.pk span.n{padding:10px 11px 12px}.duel>em{width:42px;height:42px;font-size:14px}.path li{grid-template-columns:82px 40px 1fr}.path img{width:40px;height:40px}#start{width:100%}}
 .tw h2.st{margin:34px 0 12px}
 @media (min-width:641px){.champ{row-gap:0;align-items:end}.champ img{grid-row:1/span 2}.champ .btns{align-self:start}}
+#resume{margin:0 0 22px}@media (max-width:640px){#resume{width:100%}}
 </style></head>
 <body><header class="sh-h"><a class="sh-b" href="/en"><i></i>ANIMEDEX</a><nav class="sh-n"><a href="/en">Anime</a><a href="/en?vue=manga">Manga</a><a href="/en/combats">Fights</a><a href="/en/calendrier">Calendar</a><a href="/en/jeux" aria-current="page">Games</a><a class="x" href="/en?vue=community">Community</a></nav><a class="sh-i" href="/tournoi?lang=fr" title="Version française" aria-label="Version française" hreflang="fr">FR</a><a class="sh-i" href="/en?vue=search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></a><button class="sh-i" id="sh-th" type="button" aria-label="Toggle dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></header><main>
 <div class="tw">
 <section id="setup"><h1 class="hub">The tournament</h1><p class="lede">Two characters, one choice. Knock them out one by one until your champion is left.</p>
 <div class="from" id="from" hidden><img id="fimg" alt=""><div><b id="fb"></b><p>Your turn: who wins your tournament?</p></div></div>
+<button class="btn" id="resume" type="button" hidden></button>
 <fieldset class="seg"><legend>Theme</legend><div id="themes"></div></fieldset>
 <fieldset class="seg"><legend>Bracket size</legend><div id="sizes"></div></fieldset>
 <button class="btn p" id="start" type="button">Start the tournament</button></section>
@@ -112,7 +114,16 @@ $('themes').onclick=function(e){var b=e.target.closest('button');if(b){th=b.data
 $('sizes').onclick=function(e){var b=e.target.closest('button');if(b){size=+b.dataset.s;seg();$('sizes').querySelector('[data-s="'+size+'"]').focus()}};
 function show(id){['setup','game','end'].forEach(function(x){$(x).hidden=x!==id});document.querySelector('.ctab').hidden=id==='game';window.scrollTo(0,0)}
 function rname(n){return n===2?(EN?'Final':'Finale'):n===4?(EN?'Semi-finals':'Demi-finales'):n===8?(EN?'Quarter-finals':'Quarts de finale'):n===16?(EN?'Round of 16':'8es de finale'):(EN?'Round of 32':'16es de finale')}
-function start(){st={cur:shuffle(pool(th)).slice(0,size),win:[],i:0,log:[],done:0};try{history.replaceState(null,'',location.pathname+'?t='+th)}catch(e){}show('game');draw()}
+function start(){st={cur:shuffle(pool(th)).slice(0,size),win:[],i:0,log:[],done:0};try{history.pushState({g:1},'',location.pathname+'?t='+th)}catch(e){}show('game');draw()}
+/* la partie est gardée dans le navigateur : rechargement, retour arrière ou appli fermée ne la perdent plus */
+var KEY='mx_tourn';
+function keep(over){try{if(over)localStorage.removeItem(KEY);else if(st.log.length){var x=function(c){return CH.indexOf(c)};localStorage.setItem(KEY,JSON.stringify({d:Date.now(),th:th,size:size,cur:st.cur.map(x),win:st.win.map(x),i:st.i,done:st.done,log:st.log.map(function(l){return{cur:l.cur.map(x),win:l.win.map(x),i:l.i,w:x(l.w),l:x(l.l),n:l.n}})}))}}catch(e){}}
+function saved(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&TH[s.th]&&Date.now()-s.d<6048e5&&s.cur.every(function(i){return CH[i]})?s:null}catch(e){return null}}
+function resume(s){var c=function(i){return CH[i]};th=s.th;size=s.size;st={cur:s.cur.map(c),win:s.win.map(c),i:s.i,done:s.done,log:s.log.map(function(l){return{cur:l.cur.map(c),win:l.win.map(c),i:l.i,w:c(l.w),l:c(l.l),n:l.n}})};seg();show('game');draw()}
+function offer(){var s=saved(),b=$('resume');b.hidden=!s;if(s)b.textContent=(EN?'Resume my tournament':'Reprendre mon tournoi')+' ('+s.done+'/'+(s.size-1)+')'}
+$('resume').onclick=function(){var s=saved();if(s){try{history.pushState({g:1},'',location.pathname+'?t='+s.th)}catch(e){}resume(s)}};
+function onState(s){if(s&&s.g===2&&champ){show('end');return}if(s&&s.g){if(st&&st.cur&&st.done<size-1){show('game');draw();return}var v=saved();if(v){resume(v);return}}offer();show('setup')}
+addEventListener('popstate',function(e){onState(e.state)});
 function pk(c,s){return '<button type="button" class="pk" data-s="'+s+'"><span class="im"><img src="'+IMG+c[1]+'" alt="" onerror="this.style.visibility=\'hidden\'"></span><span class="n"><b>'+esc(c[0])+'</b><small>'+esc(SR[c[2]])+'</small></span></button>'}
 function draw(){
   var a=st.cur[st.i],b=st.cur[st.i+1],n=st.cur.length;
@@ -124,10 +135,10 @@ function pick(s){
   if(lock||!st)return;lock=true;var n=st.cur.length,w=st.cur[st.i+s],l=st.cur[st.i+1-s];
   st.log.push({cur:st.cur,win:st.win.slice(),i:st.i,w:w,l:l,n:n});st.win.push(w);st.done++;st.i+=2;
   $('duel').classList.add(s?'b':'a');
-  setTimeout(function(){if(st.i>=n){if(n===2)return end();st.cur=st.win;st.win=[];st.i=0}draw()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:330);
+  setTimeout(function(){if(st.i>=n){if(n===2)return end();st.cur=st.win;st.win=[];st.i=0}keep();draw()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:330);
 }
 $('duel').onclick=function(e){var b=e.target.closest('.pk');if(b)pick(+b.dataset.s)};
-$('undo').onclick=function(){if(lock||!st.log.length)return;var x=st.log.pop();st.cur=x.cur;st.win=x.win;st.i=x.i;st.done--;draw()};
+$('undo').onclick=function(){if(lock||!st.log.length)return;var x=st.log.pop();st.cur=x.cur;st.win=x.win;st.i=x.i;st.done--;keep();draw()};
 document.addEventListener('keydown',function(e){if($('game').hidden)return;if(e.key==='ArrowLeft')pick(0);if(e.key==='ArrowRight')pick(1)});
 var champ;
 function end(){
@@ -137,9 +148,9 @@ function end(){
   $('path').innerHTML=st.log.filter(function(x){return x.w===champ}).reverse().map(function(x){return '<li><small>'+rname(x.n)+'</small><img src="'+IMG+x.l[1]+'" alt="" loading="lazy"><span>'+(EN?'beat ':'bat ')+'<b>'+esc(x.l[0])+'</b></span></li>'}).join('');
   var h=[];try{h=JSON.parse(localStorage.getItem('mx_tour')||'[]')}catch(e){}h.unshift({n:champ[0],t:th});h=h.slice(0,12);try{localStorage.setItem('mx_tour',JSON.stringify(h))}catch(e){}
   $('hist').hidden=h.length<2;$('histl').textContent=h.slice(1).map(function(x){return x.n}).join(' · ');
-  show('end');
+  keep(1);try{history.replaceState({g:2},'',location.pathname+'?t='+th)}catch(e){}show('end');
 }
-$('start').onclick=start;$('again').onclick=start;$('chg').onclick=function(){show('setup')};
+$('start').onclick=start;$('again').onclick=start;$('chg').onclick=function(){offer();show('setup')};
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},2200)}
 $('sh').onclick=function(){
   var u='https://animedexfr.fr'+location.pathname+'?t='+th+'&c='+cid(champ),tx=(EN?'My champion is '+champ[0]+' ('+TH[th].n[1]+' tournament, '+size+' characters). Who is yours?':'Mon champion : '+champ[0]+' (tournoi '+TH[th].n[0]+', '+size+' personnages). Et le tien ?');
@@ -168,6 +179,6 @@ $('im').onclick=function(){
 /* lien partagé : on montre le champion de la personne qui l'a envoyé */
 (function(){var c=q.get('c');if(!/^\d+$/.test(c||''))return;var f=CH.filter(function(x){return cid(x)===c})[0];if(!f)return;
   $('fimg').src=IMG+f[1];$('fimg').onerror=function(){this.style.visibility='hidden'};$('fb').textContent=(EN?'Your friend crowned ':'Ton ami a couronné ')+f[0];$('from').hidden=false})();
-seg();
+seg();offer();if(history.state&&history.state.g&&saved())resume(saved());
 })();
 </script></body></html>

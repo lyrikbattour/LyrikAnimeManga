@@ -115,11 +115,11 @@ mine=+get(LS)||0;
 (function(){var p=(get(LP)||'').split('|');if(p[1]&&Date.now()-p[1]<864e5)wait=+p[0];else put(LP,null)})();
 var nm=function(k){return k===1?CB.a:CB.b};
 function paint(msg){
-  var n=base[1]+base[2],show=mine&&n,sel=mine||wait;
+  var n=base[1]+base[2],sel=mine||wait,show=sel&&n;
   B.forEach(function(b){var k=+b.dataset.v,pc=n?Math.round(base[1]*100/n):0;if(k===2&&n)pc=100-pc;b.setAttribute('aria-pressed',String(sel===k));b.querySelector('i').style.transform='scaleX('+(show?pc/100:0)+')';b.querySelector('span').textContent=show?pc+' %':''});
   N.forEach(function(b){b.setAttribute('aria-pressed',String(sel===+b.dataset.v))});
-  lg.hidden=!(wait&&!mine);if(!lg.hidden)$('vlt').textContent=EN?'Your pick: '+nm(wait)+'. Voting needs a free account. We keep your choice, and you come straight back here.':'Ton choix : '+nm(wait)+'. Il faut un compte gratuit pour voter. On garde ton choix et tu reviens ici juste après.';
-  vm.textContent=msg||(!known||!lg.hidden?'':!n?(EN?'No votes yet: be the first.':'Aucun vote pour le moment : sois le premier.'):n+(n>1?' votes':' vote')+(mine?(EN?' · tap the other side to change your mind':' · touche l’autre camp pour changer d’avis'):(EN?' · vote to see the result':' · vote pour voir le résultat')));
+  lg.hidden=!(wait&&!mine);if(!lg.hidden)$('vlt').textContent=EN?'You picked '+nm(wait)+'. To add your vote to the total, you need a free account: we keep your pick and bring you back here.':'Tu as choisi '+nm(wait)+'. Pour que ta voix s’ajoute au total, il faut un compte gratuit : on garde ton choix et tu reviens ici.';
+  vm.textContent=msg||(!known?'':!n?(EN?'No votes yet: be the first.':'Aucun vote pour le moment : sois le premier.'):n+(n>1?' votes':' vote')+(sel?(EN?' · tap the other side to change your mind':' · touche l’autre camp pour changer d’avis'):(EN?' · vote to see the result':' · vote pour voir le résultat')));
 }
 function load(){return fetch('https://firestore.googleapis.com/v1/projects/lyrikanimemanga/databases/(default)/documents/ratings/'+encodeURIComponent(ID)).then(function(r){if(r.status===404)return{};if(!r.ok)throw 0;return r.json()}).then(function(j){base={1:0,2:0};Object.keys(j.fields||{}).forEach(function(u){var x=j.fields[u],n=+(x.integerValue||x.doubleValue||0);if(n===1||n===2)base[n]++});known=true;if(mine&&!base[mine]){mine=0;put(LS,null)}paint()}).catch(function(){})}
 var fb;
@@ -127,10 +127,10 @@ function sdk(){return fb||(fb=Promise.all(['app','auth','firestore'].map(functio
   var app=m[0].initializeApp({apiKey:'AIzaSyA3TQ1qM2DkJiYoLv7TbmhJl-By3QwDq1Y',authDomain:'lyrikanimemanga.firebaseapp.com',projectId:'lyrikanimemanga',appId:'1:705726374895:web:95de501294bb89871b4c1a'}),au=m[1].getAuth(app),db=m[2].getFirestore(app);
   return au.authStateReady().then(function(){return function(val){var u=au.currentUser;if(!u||u.isAnonymous)return Promise.reject({code:'permission-denied'});var d={};d[u.uid]=val;return m[2].setDoc(m[2].doc(db,'ratings',ID),d,{merge:true})}})}).catch(function(e){fb=null;throw e}))}
 function vote(k){
-  if(busy||k===mine)return;busy=true;var old=mine;paint(EN?'Saving your vote…':'Enregistrement du vote…');
+  if(busy||k===mine)return;busy=true;var old=mine,ow=wait;if(mine){paint(EN?'Saving your vote…':'Enregistrement du vote…')}else{wait=k;paint();lg.hidden=true}
   sdk().then(function(w){return w(k)}).then(function(){mine=k;wait=0;put(LS,k);put(LP,null);toast(EN?'Vote saved: '+nm(k):'Vote enregistré : '+nm(k));return load()}).then(function(){busy=false;paint()}).catch(function(e){busy=false;
     if(e&&e.code==='permission-denied'){mine=0;wait=k;put(LS,null);put(LP,k+'|'+Date.now());paint();return true}
-    mine=old;paint(EN?'Your vote did not go through. Check your connection and try again.':'Ton vote n’est pas passé. Vérifie ta connexion et réessaie.')}).then(function(need){if(need&&fromEnd){nx.hidden=true;v.controls=true;$('vote').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})}fromEnd=false});
+    mine=old;wait=ow;paint(EN?'Your vote did not go through. Check your connection and try again.':'Ton vote n’est pas passé. Vérifie ta connexion et réessaie.')}).then(function(need){if(need&&fromEnd){nx.hidden=true;v.controls=true;$('vote').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})}fromEnd=false});
 }
 var fromEnd=false;
 B.forEach(function(b){b.onclick=function(){vote(+b.dataset.v)}});

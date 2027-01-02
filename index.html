@@ -613,29 +613,6 @@
 <style id="mx-motion">
 /* ================= ANIMEDEX MOTION ================= */
 /* --- Intro --- */
-#mx-intro{position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent;}
-#mx-intro .mx-half{position:absolute; left:0; right:0; height:50.5%; background:#0a0a0a; transition:transform .65s cubic-bezier(.7,0,.2,1);}
-#mx-intro .mx-half.t{top:0;} #mx-intro .mx-half.b{bottom:0;}
-#mx-intro .mx-speed{position:absolute; left:50%; top:50%; width:2600px; height:2600px; margin:-1300px 0 0 -1300px; opacity:0; pointer-events:none;}
-#mx-intro .mx-core{position:relative; text-align:center; color:#fff; transition:opacity .3s ease, transform .5s cubic-bezier(.7,0,.2,1);}
-#mx-intro .mx-lock{display:flex; align-items:center; justify-content:center; gap:clamp(10px,2vw,20px);}
-#mx-intro .mx-mk{width:clamp(22px,4.4vw,52px); height:clamp(22px,4.4vw,52px); background:#fff; opacity:0;}
-#mx-intro .mx-word{font-family:var(--display); font-size:clamp(40px,9vw,112px); letter-spacing:-.04em; line-height:1; display:flex;}
-#mx-intro .mx-word span{display:inline-block; opacity:0;}
-#mx-intro .mx-rule{height:3px; background:#fff; margin:clamp(14px,2.4vw,24px) auto 0; width:100%; transform:scaleX(0); transform-origin:left;}
-#mx-intro .mx-sub{font-family:var(--mono); font-size:clamp(10px,1.5vw,14px); letter-spacing:.35em; text-transform:uppercase; color:#bdbdbd; margin-top:clamp(12px,2vw,18px); opacity:0;}
-#mx-intro .mx-skip{position:absolute; bottom:28px; left:0; right:0; text-align:center; font-family:var(--mono); font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:#6d6d6d; opacity:0;}
-#mx-intro.mx-go .mx-speed{animation:mxSpeed 2.2s linear both;}
-#mx-intro.mx-go .mx-mk{animation:mxSlam .5s cubic-bezier(.2,1.6,.4,1) .15s both;}
-#mx-intro.mx-go .mx-word span{animation:mxStamp .3s cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(.38s + var(--i) * 55ms);}
-#mx-intro.mx-go .mx-rule{animation:mxGrow .45s cubic-bezier(.7,0,.2,1) .95s both;}
-#mx-intro.mx-go .mx-sub{animation:mxFadeUp .35s ease 1.1s both;}
-#mx-intro.mx-go .mx-skip{animation:mxFadeUp .4s ease .6s both;}
-#mx-intro.mx-out .mx-half.t{transform:translateY(-101%);}
-#mx-intro.mx-out .mx-half.b{transform:translateY(101%);}
-#mx-intro.mx-out .mx-core{opacity:0; transform:scale(1.12);}
-#mx-intro.mx-out .mx-speed,#mx-intro.mx-out .mx-skip{opacity:0 !important; transition:opacity .2s;}
-#mx-intro.mx-out{pointer-events:none;}
 @keyframes mxSpeed{0%{opacity:0; transform:scale(.55) rotate(0)}12%{opacity:.9}100%{opacity:.9; transform:scale(1.15) rotate(12deg)}}
 @keyframes mxSlam{from{opacity:0; transform:scale(4) rotate(-25deg)}to{opacity:1; transform:none}}
 @keyframes mxStamp{from{opacity:0; transform:scale(2.1) translateY(-18px); filter:blur(6px)}to{opacity:1; transform:none; filter:blur(0)}}
@@ -686,7 +663,6 @@
 /* --- Logo & boutons --- */
 .brand .mark{transition:transform .45s cubic-bezier(.2,1.5,.4,1);}
 .brand:hover .mark{transform:rotate(90deg) scale(1.15);}
-body.mx-intro-done .brand .mark{animation:mxSlam .55s cubic-bezier(.2,1.6,.4,1) both;}
 .nav-btn,.chip,.back-btn,.mobile-nav-btn,.btn-auth,.btn-install,.fav-btn,.cover-fav-btn{transition-property:background,color,border-color,box-shadow,scale; transition-duration:.15s;}
 .nav-btn:active,.chip:active,.back-btn:active,.mobile-nav-btn:active,.btn-auth:active,.btn-install:active,.fav-btn:active,.cover-fav-btn:active{scale:.94;}
 .back-btn:hover{box-shadow:4px 4px 0 var(--ink);}
@@ -845,63 +821,24 @@ a.mx-goto{text-decoration:none; color:inherit; cursor:pointer;}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ANIMEDEX","url":"https://animedexfr.fr/","inLanguage":"fr","description":"Encyclopédie anime & manga : fiches, personnages, OST, quiz et jeux entre amis."}</script>
 <style id="mx-about-css">.mx-about{margin:56px 0 8px;padding:28px 0 0;border-top:1px solid var(--line,rgba(0,0,0,.12));max-width:900px}.mx-about h2{font-size:clamp(20px,3vw,28px);margin:0 0 14px;text-wrap:balance}.mx-about h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em;margin:26px 0 10px}.mx-about p{line-height:1.65;margin:0 0 12px;max-width:70ch}.mx-about-list{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.mx-about-list a{display:inline-block;padding:6px 12px;border:1px solid var(--line,rgba(0,0,0,.15));border-radius:999px;text-decoration:none;color:inherit;font-size:14px}.mx-about-list a:hover{border-color:currentColor}.mx-about-more a{font-weight:600}html[lang=en] .mx-about{display:none}</style>
 <style id="mx20-hdr">@media (max-width:640px){#open-auth{display:none!important}}@media (max-width:430px){.user-chip .uname,.user-chip .btn-logout{display:none!important}}</style>
+<style id="mx26-ig">
+/* partie en cours sur téléphone : question, réponses et « suivant » tiennent sur un écran */
+@media (max-width:640px){
+.ig .hero,.ig .mx-how,.ig details{display:none!important}
+.ig .qz-hud{margin-bottom:5px}.ig .qz-timer{margin-bottom:10px}
+.ig .quiz-stage{padding:16px 12px 12px}.ig .stamp-badge{top:-13px;right:12px;padding:6px 10px}
+.ig .qz-q{font-size:18px;margin-bottom:10px}.ig .quiz-visual{width:112px;height:112px;margin-bottom:10px}
+.ig .quiz-clue{font-size:15px;line-height:1.45;margin-bottom:10px}.ig .quiz-source{margin-bottom:8px;letter-spacing:.8px}
+.ig .quiz-options{gap:7px;margin-top:0}.ig .quiz-opt{padding:11px 10px;min-height:46px}
+.ig .qz-help{margin-top:8px}.ig .qz-pts{margin-top:8px;min-height:20px;font-size:14.5px}.ig .qz-quit{margin-top:8px}
+.ig .bt-eq{height:58px;margin:0 auto 8px}.ig .bt-play{margin-bottom:8px}.ig #bt-quit{margin-bottom:6px;padding:9px 14px}.ig .quiz-score{margin-bottom:10px}
+.ig .quiz-next.show{display:block;width:100%;min-height:50px;margin-top:8px;position:sticky;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:4}
+body:has(.view.ig.active) #mx14-toasts{display:none}
+}
+</style>
 </head>
 <body>
 
-
-<!-- ================= ANIMEDEX MOTION : intro ================= -->
-<div id="mx-intro" aria-hidden="true">
-  <div class="mx-half t"></div><div class="mx-half b"></div>
-  <svg class="mx-speed" viewBox="-1300 -1300 2600 2600"></svg>
-  <div class="mx-core">
-    <div class="mx-lock"><div class="mx-mk"></div><div class="mx-word"></div></div>
-    <div class="mx-rule"></div>
-    <div class="mx-sub">Catalogue &amp; Quiz</div>
-  </div>
-  <div class="mx-skip">Touchez pour passer</div>
-</div>
-<script>
-(function(){
-  var el = document.getElementById('mx-intro');
-  var seen = false;
-  try { seen = sessionStorage.getItem('mxIntroSeen') === '1'; } catch(e){}
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(seen || reduce || /bot|crawl|spider|slurp|mediapartners|adsbot|google-|lighthouse|headless/i.test(navigator.userAgent)){ el.parentNode.removeChild(el); return; }
-  try { sessionStorage.setItem('mxIntroSeen','1'); } catch(e){}
-
-  // lignes de vitesse (style manga)
-  var svg = el.querySelector('.mx-speed'), h = '', n = 90, s = 11;
-  function r(){ s = (s * 16807) % 2147483647; return s / 2147483647; }
-  for(var i=0;i<n;i++){
-    var a = (i/n)*Math.PI*2 + r()*0.05, w = 0.004 + r()*0.011, r0 = 330 + r()*220, r1 = 1400;
-    h += '<polygon fill="#fff" points="'+(Math.cos(a)*r0).toFixed(1)+','+(Math.sin(a)*r0).toFixed(1)+' '+
-      (Math.cos(a-w)*r1).toFixed(1)+','+(Math.sin(a-w)*r1).toFixed(1)+' '+(Math.cos(a+w)*r1).toFixed(1)+','+(Math.sin(a+w)*r1).toFixed(1)+'"/>';
-  }
-  svg.innerHTML = h;
-  el.querySelector('.mx-word').innerHTML = 'ANIMEDEX'.split('').map(function(c,i){ return '<span style="--i:'+i+'">'+c+'</span>'; }).join('');
-
-  var done = false, tOut, tEnd;
-  function finish(){
-    if(done) return; done = true;
-    clearTimeout(tOut);
-    el.classList.add('mx-out');
-    document.body.classList.add('mx-intro-done');
-    tEnd = setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 750);
-  }
-  function start(){
-    el.classList.add('mx-go');
-    tOut = setTimeout(finish, 1900);
-  }
-  el.addEventListener('click', finish);
-  document.addEventListener('keydown', function k(){ finish(); document.removeEventListener('keydown', k); });
-  // attendre la police (max 600 ms) pour que le logo s'affiche directement dans la bonne typo
-  var started = false;
-  function go(){ if(!started){ started = true; start(); } }
-  setTimeout(go, 600);
-  try { document.fonts.load('100px "Archivo Black"').then(go, go); } catch(e){ go(); }
-})();
-</script>
-<!-- ================= /intro ================= -->
 
 
 <div class="loading-bar" id="loading-bar"></div>
@@ -1897,7 +1834,7 @@ a.mx-goto{text-decoration:none; color:inherit; cursor:pointer;}
 <script src="/data/alias-7f95148dfb.js" defer></script>
 <script id="mx19-search" src="/data/app-11d81db244.js"></script>
 <script>window.mxApplyEN&&mxApplyEN()</script>
-<script src="/data/app-4ce85c70ba.js"></script>
+<script src="/data/app-e4c52d6830.js"></script>
 
 <!-- ================= ANIMEDEX MOTION : animations du site ================= -->
 <script>
@@ -1952,7 +1889,7 @@ a.mx-goto{text-decoration:none; color:inherit; cursor:pointer;}
 </script>
 <!-- ================= /animations du site ================= -->
 
-<script src="/data/app-1c7c6c8311.js"></script>
+<script src="/data/app-92a63590eb.js"></script>
 <script>
 (function(){var s=document.createElement('script');s.src='/portraits-data.js?v=1';s.async=true;
 s.onload=function(){try{var k=(typeof currentDetailKey!=='undefined'&&currentDetailKey||'').split(':');if(k.length<2)return;var it=(k[0]==='anime'?ANIME:MANGA).find(function(x){return x.id===k[1]});
